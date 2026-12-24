@@ -1,0 +1,4 @@
+# Tạo ra bằng: node build.js
+index.html
+node_modules/
+.env*
