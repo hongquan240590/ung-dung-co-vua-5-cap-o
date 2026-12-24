@@ -2,3 +2,6 @@
 index.html
 node_modules/
 .env*
+android/out/
+*.keystore
+keystore.pass

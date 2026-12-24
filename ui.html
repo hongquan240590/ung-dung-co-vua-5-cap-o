@@ -13,9 +13,11 @@
 --lt:light-dark(#f3e8d9,#e6d8c5);--dk:light-dark(#d08665,#b56c4d);--frame:light-dark(#8f4a30,#6d3a27);
 --serif:'Source Serif 4',Georgia,'Times New Roman',serif;--sans:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@supports not (color:light-dark(#fff,#000)){:root{color-scheme:light;--bg:#faf9f5;--card:#fff;--soft:#f0eee6;--ink:#141413;--mute:#66645c;--line:#dedbd0;--btn:#b8532f;--onbtn:#fff;--tint:#f6e3da;--lt:#f3e8d9;--dk:#d08665;--frame:#8f4a30}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip}
 [hidden]{display:none!important}
+html{-webkit-tap-highlight-color:transparent}
 button{font:500 15px/1.2 var(--sans);color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer}
 button:hover:not(:disabled){background:var(--soft)}
 button:disabled{opacity:.45;cursor:default}
@@ -444,7 +446,7 @@ $('resign').onclick = () => {
 $('copy').onclick = async () => {
   const r = S.over ? S.over.win < 0 ? '1/2-1/2' : S.over.win ? '0-1' : '1-0' : '*', b = $('copy');
   const pgn = `[Event "Co vua"]\n[Result "${r}"]\n\n${sans.map((s, i) => (i & 1 ? '' : i / 2 + 1 + '. ') + s[1]).join(' ')} ${r}`;
-  try { await navigator.clipboard.writeText(pgn); b.textContent = 'Đã chép'; } catch { b.textContent = 'Không chép được'; }
+  try { if (window.CoVuaApp) window.CoVuaApp.copy(pgn); else await navigator.clipboard.writeText(pgn); b.textContent = 'Đã chép'; } catch { b.textContent = 'Không chép được'; }
   setTimeout(() => b.textContent = 'Chép ván', 1600);
 };
 document.querySelector('.nav').onclick = e => { const k = e.target.dataset.n; if (k) go({ first: 0, prev: view - 1, next: view + 1, last: S.moves.length }[k]); };
