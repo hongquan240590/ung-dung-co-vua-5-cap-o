@@ -242,15 +242,15 @@ function paint() {
   const last = view ? S.moves[view - 1] : 0, chk = C.inCheck() ? C.king : -1, can = mine();
   const to = sel >= 0 ? legal.filter(m => (m & 127) === sel) : [];
   cells.forEach((b, i) => {
-    const s = at(i), p = C.B[s], x = i & 7, y = i >> 3, t = to.find(m => (m >> 7 & 127) === s), c = [];
+    const s = at(i), p = C.B[s], x = i & 7, y = i >> 3, t = to.find(m => (m >> 7 & 127) === s), cr = sel >= 0 && rookTo(sel, s) !== s, c = [];
     if ((x + y) & 1) c.push('d');
     if (last && (s === (last & 127) || s === (last >> 7 & 127))) c.push('last');
     if (s === sel) c.push('sel'); if (s === chk) c.push('chk');
-    if (t) c.push('to', ...(t >> 20 ? ['cap'] : []));
+    if (t || cr) c.push('to', ...(cr || t >> 20 ? ['cap'] : []));
     if (can && p && p >> 3 === C.side) c.push('mine');
     b.className = c.join(' '); b.tabIndex = i === focusI ? 0 : -1;
     b.innerHTML = (x ? '' : `<em class="r">${8 - (s >> 4)}</em>`) + (y < 7 ? '' : `<em class="f">${'abcdefgh'[s & 7]}</em>`);
-    b.setAttribute('aria-label', C.name(s) + (p ? `, ${NAME[p & 7]} ${p & 8 ? 'đen' : 'trắng'}` : ', trống') + (t ? ', đi được' : ''));
+    b.setAttribute('aria-label', C.name(s) + (p ? `, ${NAME[p & 7]} ${p & 8 ? 'đen' : 'trắng'}` : ', trống') + (t ? ', đi được' : cr ? ', chạm để nhập thành' : ''));
   });
   if (hintM && live()) {
     const [a, b] = pos(hintM & 127), [c, d] = pos(hintM >> 7 & 127), L = Math.hypot(c - a, d - b), u = (c - a) / L, v = (d - b) / L, x = c + .5, y = d + .5;
@@ -367,7 +367,10 @@ setInterval(tock, 200);
 
 // ---- Thao tác trên bàn ----
 let focusI = 52, drag = null, handled = false;
+// Vua chạm vào xe cũng là nhập thành: đổi ô xe thành ô vua sẽ tới
+const rookTo = (f, r) => { const m = legal.find(m => (m & 127) === f && (m >> 17 & 7) === 2 && ((m >> 7 & 127) > f ? f + 3 : f - 4) === r); return m ? m >> 7 & 127 : r; };
 async function tryMove(f, t) {
+  t = rookTo(f, t);
   const L = legal.filter(m => (m & 127) === f && (m >> 7 & 127) === t); if (!L.length) return false;
   if (L.length === 1) { commit(L[0]); return true; }
   const n = S.moves.length, c = C.side << 3, d = $('pro');
@@ -380,7 +383,7 @@ function tap(s) {
   if (view < S.moves.length) return go(S.moves.length);
   if (!mine()) return;
   const p = C.B[s];
-  if (sel >= 0 && s !== sel) { const f = sel; if (legal.some(m => (m & 127) === f && (m >> 7 & 127) === s)) return tryMove(f, s); }
+  if (sel >= 0 && s !== sel) { const f = sel, t = rookTo(f, s); if (legal.some(m => (m & 127) === f && (m >> 7 & 127) === t)) return tryMove(f, s); }
   sel = p && p >> 3 === C.side && s !== sel ? s : -1; paint();
 }
 const idx = b => cells.indexOf(b);
@@ -388,6 +391,7 @@ board.addEventListener('pointerdown', e => {
   handled = false; const b = e.target.closest('#board>button'); if (!b || e.button || drag) return;
   focusI = idx(b); const s = at(focusI), p = C.B[s];
   if (!mine() || !p || p >> 3 !== C.side) return;
+  if (sel >= 0 && rookTo(sel, s) !== s) return; // để sự kiện chạm lo việc nhập thành
   handled = true; const was = sel === s; sel = s; paint();
   drag = { s, was, x: e.clientX, y: e.clientY, id: e.pointerId, el: pieces.find(k => k.s === s).el, on: false };
 });
