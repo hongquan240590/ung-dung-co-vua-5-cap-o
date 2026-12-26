@@ -2,7 +2,10 @@ package vn.quan.licham;
 
 import android.app.Activity;
 import android.content.*;
-import android.os.Bundle;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.*;
+import android.provider.Settings;
 import android.webkit.*;
 import java.io.*;
 import java.util.*;
@@ -10,6 +13,7 @@ import java.util.*;
 /** Mở cuốn lịch nằm sẵn trong app. App không xin quyền mạng nên không gửi gì ra ngoài. */
 public class Main extends Activity {
   static final String HOST = "appassets.androidplatform.net";
+  static final String NOTIFY = "android.permission.POST_NOTIFICATIONS";
   WebView web;
 
   @Override protected void onCreate(Bundle b) {
@@ -37,11 +41,31 @@ public class Main extends Activity {
   }
 
   class Bridge {
+    /** list: [[số ngày từ 1/1/1970, tên, mô tả], ...] */
+    @JavascriptInterface public void remind(String list, int hour) { Remind.save(getApplicationContext(), list, hour); }
+    @JavascriptInterface public boolean canNotify() { return Remind.enabled(Main.this); }
+    @JavascriptInterface public void askNotify() { runOnUiThread(new Runnable() { public void run() { ask(); } }); }
+    @JavascriptInterface public void test() { Remind.show(getApplicationContext(), 1, "Lịch âm", "Thông báo đang hoạt động."); }
+    @JavascriptInterface public void openSettings() {
+      Intent i = Build.VERSION.SDK_INT >= 26
+        ? new Intent("android.settings.APP_NOTIFICATION_SETTINGS").putExtra("android.provider.extra.APP_PACKAGE", getPackageName())
+        : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()));
+      startActivity(i);
+    }
     @JavascriptInterface public void copy(final String text) {
       runOnUiThread(new Runnable() { public void run() {
         ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Lịch âm", text));
       } });
     }
+  }
+
+  /** Xin quyền thông báo (Android 13 trở lên mới cần hỏi). */
+  void ask() {
+    if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(NOTIFY) != PackageManager.PERMISSION_GRANTED) requestPermissions(new String[]{NOTIFY}, 1);
+  }
+  @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) {
+    Remind.run(this, false);
+    web.evaluateJavascript("window.nhacDoi&&nhacDoi()", null);
   }
 
   /** Nút quay lại: đóng hộp thoại, rồi về trang Ngày, rồi mới cất app xuống nền. */

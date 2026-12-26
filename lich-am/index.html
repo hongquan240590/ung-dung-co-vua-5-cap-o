@@ -76,7 +76,7 @@ label.ck{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink
 .up .n{width:58px;flex:none;text-align:center;color:var(--hot);font:500 26px/1 var(--serif)}.up .n small{display:block;margin-top:3px;color:var(--mute)}
 .up .n.t{font-size:18px}
 .up div:nth-child(2){flex:1;line-height:1.35}.up b{font-weight:600;overflow-wrap:anywhere}.up small{display:block}
-.head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#rem{display:grid;gap:12px}.head{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}
 
 nav{position:fixed;inset:auto auto 0 0;width:var(--w);background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);z-index:2;padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -129,6 +129,17 @@ dialog::backdrop{background:#1a100caa}dialog form{display:grid;gap:14px}textarea
     <div class="head"><h2>Ngày của tôi</h2><button id="add" class="main">Thêm ngày</button></div>
     <ul class="up" id="mine"></ul>
     <h2>Sắp tới</h2><ul class="up" id="soon"></ul>
+    <h2>Nhắc trước 1 ngày</h2>
+    <div id="rem" hidden>
+      <div class="fest" id="roff" hidden><p>Thông báo đang bị tắt nên chưa nhắc được.</p><button id="rset">Mở cài đặt thông báo</button></div>
+      <label class="ck"><input type="checkbox" id="rmine"><span>Giỗ, sinh nhật và ngày của tôi</span></label>
+      <label class="ck"><input type="checkbox" id="rmoon"><span>Mồng một và rằm hằng tháng</span></label>
+      <label>Giờ nhắc, vào ngày hôm trước<select id="rh"></select></label>
+      <p class="note" id="rnext"></p>
+      <button id="rtest">Gửi thử một thông báo</button>
+    </div>
+    <p class="note" id="rweb">Chỉ bản cài trên Android mới gửi được thông báo nhắc.</p>
+    <h2>Sao lưu</h2>
     <div class="row"><button id="bk">Sao lưu</button><button id="rs">Khôi phục</button></div>
     <p class="note">Danh sách chỉ lưu trên máy này. Trước khi đổi điện thoại hoặc gỡ ứng dụng, ấn Sao lưu rồi giữ đoạn chữ đó ở nơi khác.</p>
   </section>
@@ -167,7 +178,7 @@ const KEY='lich-am-su-kien';let evs=[];
 const ok=e=>e&&typeof e.name==='string'&&e.name.trim()&&(e.t==='am'||e.t==='duong')&&Number.isInteger(e.d)&&e.d>0&&e.d<=(e.t==='am'?30:31)&&Number.isInteger(e.m)&&e.m>0&&e.m<13;
 const clean=a=>a.filter(ok).map(e=>({name:e.name.trim().slice(0,60),t:e.t,d:e.d,m:e.m}));
 try{evs=clean(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch{}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(evs))}catch{toast('Máy không cho lưu. Hãy ấn Sao lưu để giữ danh sách.')}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(evs))}catch{toast('Máy không cho lưu. Hãy ấn Sao lưu để giữ danh sách.')}remind()};
 let tt;const toast=s=>{$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,2600)};
 
 function fests(j,l=lun(j)){
@@ -285,6 +296,29 @@ $('bk').onclick=()=>backup('copy');$('rs').onclick=()=>backup('paste');$('bcance
 $('bform').onsubmit=async e=>{e.preventDefault();
   if(bmode==='copy'){try{if(window.LichAmApp)LichAmApp.copy($('btxt').value);else await navigator.clipboard.writeText($('btxt').value);$('bdlg').close();toast('Đã sao chép')}catch{$('btxt').select();toast('Hãy giữ vào đoạn chữ để sao chép')}return}
   try{const a=JSON.parse($('btxt').value.trim()),had=new Set(evs.map(x=>JSON.stringify(x))),n=clean(a).filter(x=>!had.has(JSON.stringify(x)));evs.push(...n);save();$('bdlg').close();draw();toast(`Đã thêm ${n.length} ngày`)}catch{toast('Đoạn này không đúng. Hãy sao chép lại toàn bộ.')}};
+
+// Nhắc trước 1 ngày: tính sẵn danh sách rồi giao cho phần Android đặt báo thức
+const app=window.LichAmApp,RK='lich-am-nhac';let rc={mine:true,moon:true,h:8};
+try{const o=JSON.parse(localStorage.getItem(RK)||'{}');rc={mine:o.mine!==false,moon:o.moon!==false,h:Number.isInteger(o.h)&&o.h>4&&o.h<23?o.h:8}}catch{}
+opts('rh',R(18).map(x=>[x+4,`${x+4} giờ`]));$('rmine').checked=rc.mine;$('rmoon').checked=rc.moon;$('rh').value=rc.h;
+function reminders(){
+  const o=[],t=now();
+  for(let j=t;j<t+800;j++){const l=lun(j),n=rc.mine?mineOn(j,l).map(e=>e.name):[];
+    if(rc.moon&&l.d===1)n.push(l.m===1&&!l.leap?'Mồng một Tết':'Mồng một '+am(l));if(rc.moon&&l.d===15)n.push('Rằm '+am(l));
+    new Set(n).forEach(x=>o.push([j-2440588,x,when(j)]))}
+  return o;
+}
+function remind(){
+  if(!app?.remind)return;
+  const o=reminders(),can=app.canNotify();app.remind(JSON.stringify(o),rc.h);$('roff').hidden=can;
+  const h=new Date().getHours(),n=o.find(x=>{const d=x[0]+2440587-now();return d>0||d===0&&h<rc.h});
+  $('rnext').textContent=n?`Lần nhắc tới: ${rc.h} giờ ${wd(n[0]+2440587).toLowerCase()} ${fmt(L.fromJd(n[0]+2440587))}, cho ${n[1]}.`:'Chưa có gì để nhắc.';
+}
+if(app?.remind){$('rem').hidden=false;$('rweb').hidden=true;window.nhacDoi=remind;
+  for(const i of ['rmine','rmoon','rh'])$(i).addEventListener('change',()=>{rc={mine:$('rmine').checked,moon:$('rmoon').checked,h:+$('rh').value};try{localStorage.setItem(RK,JSON.stringify(rc))}catch{}remind();if((rc.mine||rc.moon)&&!app.canNotify())app.askNotify()});
+  $('rset').onclick=()=>app.openSettings();$('rtest').onclick=()=>{if(app.canNotify())app.test();else app.askNotify()};
+  remind();if((rc.mine||rc.moon)&&!app.canNotify())app.askNotify();
+  document.addEventListener('visibilitychange',()=>document.hidden||remind())}
 
 // Qua nửa đêm hoặc mở lại ứng dụng: nếu đang xem hôm nay thì chuyển sang ngày mới
 const tick=()=>{const t=now();if(t!==cur){if(sel===cur)sel=t;cur=t;draw()}else if(view==='ngay'&&!document.hidden)draw()};
