@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app">Lịch âm</string>
+  <color name="bg">#faf9f5</color><color name="icon">#d97757</color>
+  <style name="App" parent="android:Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">@color/bg</item><item name="android:statusBarColor">#33271f</item>
+    <item name="android:windowLightStatusBar">false</item><item name="android:navigationBarColor">#30302e</item>
+  </style>
+</resources>

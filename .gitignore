@@ -5,3 +5,8 @@ node_modules/
 android/out/
 *.keystore
 keystore.pass
+
+# Lịch âm: index.html ở đây là mã nguồn; ảnh cá nhân không đưa lên kho công khai
+!lich-am/index.html
+lich-am/photo.jpg
+lich-am/android/out/
