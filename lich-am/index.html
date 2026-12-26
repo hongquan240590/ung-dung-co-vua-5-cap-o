@@ -39,7 +39,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--btn)}
 .day p{font-size:16px;line-height:1.35}
 .day b{display:block;font:500 clamp(76px,calc(var(--w)*.235),124px)/.95 var(--serif);letter-spacing:-.03em;font-variant-numeric:lining-nums}
 .day .am b{color:#ffc9ae}
-.sheet{position:relative;overflow-x:clip;background:var(--bg);border-radius:24px 24px 0 0;margin-top:-24px;padding:22px 16px 100px;display:grid;gap:22px;min-height:60vh;align-content:start}
+.sheet{touch-action:pan-y;position:relative;overflow-x:clip;background:var(--bg);border-radius:24px 24px 0 0;margin-top:-24px;padding:22px 16px 100px;display:grid;gap:22px;min-height:60vh;align-content:start}
 .sheet>section{display:grid;gap:14px}
 .fest{background:var(--tint);border-radius:14px;padding:12px 16px;display:grid;gap:4px;font:500 18px/1.35 var(--serif)}
 .fest small,.up small{font:400 14px/1.4 var(--sans);color:var(--mute)}
@@ -88,6 +88,7 @@ label.ck{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink
 nav{position:fixed;inset:auto auto 0 0;width:var(--w);background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);z-index:2;padding-bottom:env(safe-area-inset-bottom,0px)}
 nav button{border:0;background:none;border-radius:0;min-height:62px;padding:6px 2px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:14px;color:var(--mute)}
 nav::before{content:'';position:absolute;top:6px;left:0;width:25%;height:30px;background:var(--tint);clip-path:inset(0 calc(50% - 30px) round 15px);transform:translateX(calc(var(--i,0)*100%));transition:transform .34s cubic-bezier(.22,.8,.26,1)}
+nav.drag::before{transition:none}
 nav button{position:relative;transition:color .25s}nav svg{width:24px;height:24px;transition:transform .34s cubic-bezier(.22,.8,.26,1)}nav [aria-current] svg{transform:scale(1.08)}
 nav button:active svg{transform:scale(.88)}
 nav [aria-current]{color:var(--hot);font-weight:600}
@@ -152,7 +153,7 @@ dialog::backdrop{background:#1a100caa}dialog form{display:grid;gap:14px}textarea
     <h2>Sao lưu</h2>
     <div class="row"><button id="bk">Sao lưu</button><button id="rs">Khôi phục</button></div>
     <p class="note">Danh sách chỉ lưu trên máy này. Trước khi đổi điện thoại hoặc gỡ ứng dụng, ấn Sao lưu rồi giữ đoạn chữ đó ở nơi khác.</p>
-    <p class="note">Lịch âm, phiên bản 1.4</p>
+    <p class="note">Lịch âm, phiên bản 1.5</p>
   </section>
 </main>
 <nav id="nav">
@@ -222,7 +223,7 @@ function draw(){
   document.body.className=view==='ngay'?'':'small';
   for(const v of TABS)$('v-'+v).hidden=v!==view;
   $('nav').style.setProperty('--i',TABS.indexOf(view));
-  document.querySelectorAll('nav button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  mark(view);
   $('prev').hidden=$('next').hidden=view==='doi'||view==='sukien';
   $('prev').setAttribute('aria-label',view==='thang'?'Tháng trước':'Ngày trước');$('next').setAttribute('aria-label',view==='thang'?'Tháng sau':'Ngày sau');
   if(view==='thang')month();if(view==='sukien')events();if(view==='doi')conv();
@@ -320,24 +321,56 @@ $('cgo').onclick=()=>{sel=cj;go('ngay')};
 
 // Chuyển tab: trang cũ trượt ra, trang mới trượt vào theo thứ tự tab; tấm nền nâng lên hạ xuống theo chiều cao ảnh
 const sheet=document.querySelector('.sheet');let tab=null;
-function endTab(){if(tab){const f=tab;tab=null;f()}}
-function go(v){
+const mix=(f,t,p)=>{const m=(k,d)=>{const u=f[k]??d;return u+((t[k]??d)-u)*p};return {transform:`translate3d(${m('x',0)}px,${m('y',0)}px,0)`,opacity:m('o',1)}};
+function mark(v){document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
+function endTab(){ // dọn sau khi trượt xong; chưa chốt (ok) thì trở lại tab cũ
+  const t=tab;if(!t)return;tab=null;
+  t.run?.forEach(x=>x.cancel());t.it.forEach(([e])=>{e.style.transform=e.style.opacity=''});
+  t.a.style.cssText=dayEl.style.cssText='';t.a.inert=false;$('nav').classList.remove('drag');
+  if(t.ok)t.a.hidden=true;else{view=t.was;draw();scrollTo(0,t.y0)}
+}
+function prep(v){ // dựng sẵn hai trang cạnh nhau, chưa chuyển động
   flush();endTab();
-  if(v===view){scrollTo({top:0,behavior:'smooth'});return}
-  dayEl.getAnimations().forEach(a=>a.finish());$('v-ngay').getAnimations().forEach(a=>a.finish());
-  const a=$('v-'+view),b=$('v-'+v),dir=TABS.indexOf(v)>TABS.indexOf(view)?1:-1,ra=a.getBoundingClientRect(),top=Math.max(0,sheet.getBoundingClientRect().top),was=view;
+  for(const e of [dayEl,$('v-ngay')])e.getAnimations().forEach(x=>x.finish());
+  const was=view,y0=scrollY,a=$('v-'+was),b=$('v-'+v),dir=TABS.indexOf(v)>TABS.indexOf(was)?1:-1,ra=a.getBoundingClientRect(),rd=dayEl.getBoundingClientRect(),top=Math.max(0,sheet.getBoundingClientRect().top),phone=innerWidth<680;
   if(v==='doi')setMode(mode);
   view=v;draw();scrollTo(0,0);
-  if(still.matches)return;
-  const sn=sheet.getBoundingClientRect(),dy=top-sn.top,W=sn.width,o={duration:340,easing:'cubic-bezier(.22,.8,.26,1)'};
+  const sn=sheet.getBoundingClientRect(),W=sn.width,it=[[a,{},{x:-dir*W,o:0}],[b,{x:dir*W,o:0},{}],[sheet,{y:top-sn.top},{}]];
   a.hidden=false;a.inert=true;a.style.cssText=`position:absolute;top:${ra.top-top}px;left:${ra.left-sn.left}px;width:${ra.width}px;clip-path:inset(${Math.max(0,top-ra.top)}px 0 0)`;
-  const all=[a.animate([{transform:'none',opacity:1},{transform:`translateX(${-dir*W}px)`,opacity:0}],{...o,fill:'forwards'}),
-    b.animate([{transform:`translateX(${dir*W}px)`,opacity:0},{transform:'none',opacity:1}],o)];
-  if(dy)all.push(sheet.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],o));
-  if(v==='ngay'&&dy)all.push(dayEl.animate([{opacity:0},{opacity:1}],o));
-  tab=()=>{all.forEach(x=>x.cancel());a.style.cssText='';a.inert=false;a.hidden=view!==was};
-  const mine=tab;all[1].onfinish=()=>{if(tab===mine)endTab()};
+  if(phone&&v==='ngay')it.push([dayEl,{o:0},{}]);
+  if(phone&&was==='ngay'){dayEl.style.cssText=`display:grid;position:absolute;top:${rd.top}px;left:${rd.left}px;width:${rd.width}px`;it.push([dayEl,{},{o:0}])}
+  tab={it,a,was,v,dir,W,y0,p:0};
 }
+function scrub(p){tab.p=p;for(const [e,f,t] of tab.it)Object.assign(e.style,mix(f,t,p));$('nav').style.setProperty('--i',TABS.indexOf(tab.was)+tab.dir*p)}
+function settle(ok,ms=340){
+  const t=tab,p=t.p;t.ok=ok;$('nav').classList.remove('drag');mark(ok?t.v:t.was);$('nav').style.setProperty('--i',TABS.indexOf(ok?t.v:t.was));
+  if(still.matches){endTab();return}
+  t.run=t.it.map(([e,f,g])=>e.animate([mix(f,g,p),mix(f,g,ok?1:0)],{duration:ms,easing:ease,fill:'forwards'}));
+  t.run[0].onfinish=()=>{if(tab===t)endTab()};
+}
+function go(v){if(v===view&&!tab){scrollTo({top:0,behavior:'smooth'});return}endTab();if(v===view)return;prep(v);settle(true)}
+// Vuốt ngang trên nội dung để chuyển tab. Ảnh dành cho đổi ngày/tháng, lưới lịch dành cho lật tháng.
+{let d=null,moved=false;
+  const down=e=>{moved=false;if(d||!e.isPrimary||e.pointerType==='mouse')return;
+    endTab();if(document.elementFromPoint(e.clientX,e.clientY)?.closest('#pager,input[type=number]'))return;
+    if(e.currentTarget===$('hero')&&(view==='ngay'||view==='thang'))return;
+    d={id:e.pointerId,el:e.currentTarget,x:e.clientX,y:e.clientY,on:false,log:[],t:null}};
+  const move=e=>{if(!d||e.pointerId!==d.id)return;let x=e.clientX-d.x;
+    if(!d.on){if(Math.abs(x)<10||Math.abs(x)<Math.abs(e.clientY-d.y)*1.4)return;
+      d.on=moved=true;d.x=e.clientX;d.dir=x<0?1:-1;x=0;d.el.setPointerCapture(d.id);
+      const v=TABS[TABS.indexOf(view)+d.dir],was=view;
+      if(v){prep(v);d.t=tab;mark(was);$('nav').classList.add('drag');scrub(0)}else d.edge=$('v-'+view)}
+    d.log.push([e.timeStamp,e.clientX]);while(d.log.length>2&&e.timeStamp-d.log[0][0]>90)d.log.shift();
+    const w=innerWidth,go=Math.max(0,-x*d.dir);
+    if(d.edge)d.edge.style.transform=`translateX(${-d.dir*go*.22}px)`;else if(tab===d.t)scrub(Math.min(1,go/d.t.W))};
+  const up=e=>{if(!d||e.pointerId!==d.id)return;const g=d;d=null;if(!g.on)return;
+    if(g.edge){const f=g.edge.style.transform;g.edge.style.transform='';g.edge.animate([{transform:f||'none'},{transform:'none'}],{duration:240,easing:ease});return}
+    if(tab!==g.t)return;
+    const a=g.log[0],b=g.log.at(-1),v=b&&e.timeStamp-b[0]<80&&b[0]>a[0]?-(b[1]-a[1])/(b[0]-a[0])*g.dir:0;
+    const ok=e.type!=='pointercancel'&&(Math.abs(v)>.3?v>0:tab.p>.35),left=(ok?1-tab.p:tab.p)*tab.W;
+    settle(ok,Math.round(Math.max(180,Math.min(340,Math.abs(v)>.3?left/Math.abs(v)*1.6:340))))};
+  for(const el of [sheet,$('hero')]){el.addEventListener('pointerdown',down);el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+    el.addEventListener('click',e=>{if(moved){moved=false;e.stopPropagation();e.preventDefault()}},true)}}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
 function step(n){
   if(view==='ngay')dayTurn(clamp(sel+n))
@@ -363,13 +396,13 @@ $('today').onclick=()=>{flush();if(view==='thang'){turn(now());return}if(view===
 $('mm').onchange=$('yy').onchange=()=>{const m=+$('mm').value,y=+$('yy').value;flush();turn(shift(m,y))};
 $('grid').onclick=e=>{const b=e.target.closest('button');if(b){sel=+b.dataset.j;draw();$('grid').querySelector('.sel').focus({preventScroll:true})}};
 $('open').onclick=()=>go('ngay');
-{let x,y,m=0;const el=$('hero'),off=()=>{dayEl.style.transform=dayEl.style.opacity=''};
-  el.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
-  el.addEventListener('touchmove',e=>{if(view!=='ngay'||still.matches)return;const a=e.touches[0].clientX-x;if(!m&&(Math.abs(a)<8||Math.abs(a)<Math.abs(e.touches[0].clientY-y)*1.2))return;
+{let x,y,m=0,mine=false;const el=$('hero'),off=()=>{dayEl.style.transform=dayEl.style.opacity=''};
+  el.addEventListener('touchstart',e=>{mine=!tab&&(view==='ngay'||view==='thang');x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
+  el.addEventListener('touchmove',e=>{if(!mine||view!=='ngay'||still.matches)return;const a=e.touches[0].clientX-x;if(!m&&(Math.abs(a)<8||Math.abs(a)<Math.abs(e.touches[0].clientY-y)*1.2))return;
     m=a;dayEl.style.transform=`translateX(${a}px)`;dayEl.style.opacity=1-Math.abs(a)/innerWidth},{passive:true});
   const back=()=>{off();if(m)dayEl.animate([{transform:`translateX(${m}px)`,opacity:1-Math.abs(m)/innerWidth},{transform:'none',opacity:1}],{duration:220,easing:ease});m=0};
   el.addEventListener('touchcancel',back);
-  el.addEventListener('touchend',e=>{const a=e.changedTouches[0].clientX-x,b=e.changedTouches[0].clientY-y;if(Math.abs(a)>50&&Math.abs(a)>1.2*Math.abs(b)){if(view==='ngay'){const f=m;m=0;off();dayTurn(clamp(sel+(a<0?1:-1)),f)}else step(a<0?1:-1)}else back()})}
+  el.addEventListener('touchend',e=>{if(!mine)return;const a=e.changedTouches[0].clientX-x,b=e.changedTouches[0].clientY-y;if(Math.abs(a)>50&&Math.abs(a)>1.2*Math.abs(b)){if(view==='ngay'){const f=m;m=0;off();dayTurn(clamp(sel+(a<0?1:-1)),f)}else step(a<0?1:-1)}else back()})}
 addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
 
 function setT(t,d,m){et=t;opts('ed',R(t==='am'?30:31).map(x=>[x,x]));opts('em',t==='am'?mlun:msol);$('ed').value=Math.min(d,t==='am'?30:31);$('em').value=m;$('eL').setAttribute('aria-pressed',t==='am');$('eS').setAttribute('aria-pressed',t==='duong')}
@@ -418,7 +451,7 @@ if(app?.remind){$('rem').hidden=false;$('rweb').hidden=true;window.nhacDoi=remin
   document.addEventListener('visibilitychange',()=>document.hidden||remind())}
 
 // Qua nửa đêm hoặc mở lại ứng dụng: nếu đang xem hôm nay thì chuyển sang ngày mới
-const tick=()=>{const t=now();if(t!==cur){if(sel===cur)sel=t;cur=t;draw()}else if(view==='ngay'&&!document.hidden)draw()};
+const tick=()=>{if(tab)return;const t=now();if(t!==cur){if(sel===cur)sel=t;cur=t;draw()}else if(view==='ngay'&&!document.hidden)draw()};
 setInterval(tick,60000);document.addEventListener('visibilitychange',()=>document.hidden||tick());
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({sel,view,draft:$('dlg').open?{k:editing,n:$('en').value,t:et,d:+$('ed').value,m:+$('em').value}:null}));
