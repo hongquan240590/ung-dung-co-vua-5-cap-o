@@ -54,7 +54,13 @@ dt{color:var(--mute);font-size:14px}dd{font-weight:600;line-height:1.35}
 .note{color:var(--mute);font-size:14px}
 
 .pick{display:flex;gap:8px;align-items:center}.pick select{font:500 19px/1.2 var(--serif);flex:1.25}.pick select+select{flex:1}
-.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;touch-action:pan-y}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;align-content:start}
+.pager{position:relative;overflow:hidden;margin:0 -16px;padding:2px 16px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.track{position:relative;will-change:transform}.track .side{position:absolute;top:0;width:100%}
+#gp{right:calc(100% + 32px)}#gn{left:calc(100% + 32px)}
+.pager.go{transition:height var(--t) cubic-bezier(.22,.8,.26,1)}.pager.go .track,.pager.go .grid{transition:transform var(--t) cubic-bezier(.22,.8,.26,1),opacity var(--t) linear}
+.rise{animation:rise .26s ease-out}@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.rise{animation:none}}
 .grid span{text-align:center;font-size:14px;color:var(--mute);padding-bottom:4px}
 .grid button{border:1px solid #0000;background:none;padding:3px 0;min-height:52px;display:grid;justify-items:center;align-content:center;gap:2px;position:relative;font:500 19px/1.1 var(--serif)}
 .grid small{font:400 13px/1 var(--sans);color:var(--mute)}
@@ -112,7 +118,8 @@ dialog::backdrop{background:#1a100caa}dialog form{display:grid;gap:14px}textarea
   </section>
   <section id="v-thang" hidden>
     <div class="pick"><select id="mm" aria-label="Tháng"></select><select id="yy" aria-label="Năm"></select></div>
-    <div class="grid" id="grid"></div>
+    <div><div class="grid" id="wk"></div>
+    <div class="pager" id="pager"><div class="track" id="track"><div class="grid side" id="gp" inert aria-hidden="true"></div><div class="grid" id="grid"></div><div class="grid side" id="gn" inert aria-hidden="true"></div></div></div></div>
     <div class="line"><p id="mline"></p><button id="open" class="main">Chi tiết</button></div>
     <h2>Ngày lễ trong tháng</h2><ul class="up" id="mlist"></ul>
   </section>
@@ -192,7 +199,7 @@ const mineOn=(j,l)=>{const s=L.fromJd(j),fd=e=>Math.min(e.d,l.len),sl=new Date(D
 const nextOf=(e,from)=>{for(let j=from;j<from+800;j++)if(mineOn1(e,j))return j};
 const mineOn1=(e,j)=>{if(e.t==='duong'){const s=L.fromJd(j);return e.m===s.m&&Math.min(e.d,new Date(Date.UTC(s.y,s.m,0)).getUTCDate())===s.d}const l=lun(j);return !l.leap&&e.m===l.m&&Math.min(e.d,l.len)===l.d};
 
-let sel=now(),view='ngay',cur=now(),pm=0,py=0,mode='L',editing=-1,et='am';
+let sel=now(),view='ngay',cur=now(),mode='L',editing=-1,et='am';
 const away=n=>n===0?'Hôm nay':n>0?`Còn ${n} ngày`:`Đã qua ${-n} ngày`;
 const li=(j,title,sub,attr='')=>{const n=j-now();return `<li><div class="n${n?'':' t'}">${n?`${n}<small>ngày</small>`:'Hôm nay'}</div><div><b>${esc(title)}</b><small>${sub}</small></div>${attr}</li>`};
 const when=j=>{const l=lun(j);return `${wd(j)}, ${fmt(L.fromJd(j))} · ${l.d}/${l.m}${l.leap?' nhuận':''} âm`};
@@ -217,16 +224,62 @@ function draw(){
 }
 function tet(){const y=lun(now()).y+1,s=L.toSolar(1,1,y);if(!s)return'';const n=L.jd(s.d,s.m,s.y)-now();return `Còn ${n} ngày đến Tết ${L.yearName(y)}.`}
 
-function month(){
-  const s=L.fromJd(sel);pm=s.m;py=s.y;$('mm').value=pm;$('yy').value=py;
-  const a=L.jd(1,pm,py),n=new Date(Date.UTC(py,pm,0)).getUTCDate(),gap=a%7,t=now();let list='';
-  $('grid').innerHTML=['T2','T3','T4','T5','T6','T7','CN'].map(x=>`<span>${x}</span>`).join('')+R(n).map(d=>{
-    const j=a+d-1,l=lun(j),f=fests(j,l),e=mineOn(j,l),w=j%7,off=f.some(x=>x.off),c=[w>4&&'we',off&&'hol',(l.d===1||l.d===15)&&'new',e.length&&'ev',j===sel&&'sel',j===t&&'now'].filter(Boolean).join(' ');
+function cells(at){ // các ô của tháng chứa ngày `at`, với `at` là ngày đang chọn
+  const {m,y}=L.fromJd(at),a=L.jd(1,m,y),n=new Date(Date.UTC(y,m,0)).getUTCDate(),gap=a%7,t=now();let list='';
+  const html=R(n).map(d=>{
+    const j=a+d-1,l=lun(j),f=fests(j,l),e=mineOn(j,l),w=j%7,off=f.some(x=>x.off),c=[w>4&&'we',off&&'hol',(l.d===1||l.d===15)&&'new',e.length&&'ev',j===at&&'sel',j===t&&'now'].filter(Boolean).join(' ');
     f.concat(e).forEach(x=>list+=`<li><div class="n">${d}<small>${l.d}/${l.m}</small></div><div><b>${esc(x.name)}</b><small>${wd(j)}${x.off?', nghỉ hưởng lương':''}</small></div></li>`);
-    return `<button data-j="${j}" class="${c}"${d===1?` style="grid-column:${gap+1}"`:''} aria-label="${wd(j)} ${d}/${pm}, âm lịch ${l.d}/${l.m}${f.map(x=>', '+x.name).join('')}"${j===sel?' aria-current="date"':''}>${d}<small>${l.d===1||d===1?l.d+'/'+l.m:l.d}</small></button>`}).join('');
-  const i=L.info(s.d,s.m,s.y);$('mline').textContent=`${wd(sel)} ${s.d}/${s.m}, tức ${i.d} ${am(i)}, ngày ${i.day}`;
-  $('mlist').innerHTML=list||'<li class="note">Tháng này không có ngày lễ.</li>';
+    return `<button data-j="${j}" class="${c}"${d===1?` style="grid-column:${gap+1}"`:''} aria-label="${wd(j)} ${d}/${m}, âm lịch ${l.d}/${l.m}${f.map(x=>', '+x.name).join('')}"${j===at?' aria-current="date"':''}>${d}<small>${l.d===1||d===1?l.d+'/'+l.m:l.d}</small></button>`}).join('');
+  return {html,list};
 }
+$('wk').innerHTML=['T2','T3','T4','T5','T6','T7','CN'].map(x=>`<span>${x}</span>`).join('');
+function month(){
+  const s=L.fromJd(sel),c=cells(sel),i=L.info(s.d,s.m,s.y);$('mm').value=s.m;$('yy').value=s.y;
+  $('grid').innerHTML=c.html;$('mline').textContent=`${wd(sel)} ${s.d}/${s.m}, tức ${i.d} ${am(i)}, ngày ${i.day}`;
+  $('mlist').innerHTML=c.list||'<li class="note">Tháng này không có ngày lễ.</li>';
+}
+
+// Lật tháng: lưới đi theo ngón tay, thả ra thì trượt nốt sang tháng kế hoặc bật về
+const pg=$('pager'),still=matchMedia('(prefers-reduced-motion:reduce)');
+let near={},anim=null; // near[-1], near[1]: ngày sẽ chọn ở tháng hai bên
+const wide=()=>$('grid').offsetWidth+32;
+function side(dir,j){near[dir]=j;$(dir<0?'gp':'gn').innerHTML=j===null?'':cells(j).html}
+function beside(dir){const s=L.fromJd(sel),j=shift(s.m+dir,s.y),t=L.fromJd(j);return t.m===s.m&&t.y===s.y?null:j}
+function place(x){
+  const p=Math.min(1,Math.abs(x)/wide()),to=$(x>0?'gp':'gn'),h=$('grid').offsetHeight,has=near[x>0?-1:1]!=null;
+  $('track').style.transform=x?`translate3d(${x}px,0,0)`:'';
+  $('grid').style.opacity=1-(has?p*.7:0);to.style.opacity=.3+p*.7;
+  pg.style.height=(has&&x?h+(to.offsetHeight-h)*p:h)+4+'px';
+}
+function rest(){pg.classList.remove('go');$('track').style.transform=pg.style.height='';for(const i of ['gp','grid','gn'])$(i).style.opacity='';side(-1,null);side(1,null)}
+function flush(){if(anim){clearTimeout(anim.t);const f=anim.end;anim=null;f()}}
+function slide(dir,v=0){ // dir 0: bật về chỗ cũ
+  const w=wide(),x=new DOMMatrix(getComputedStyle($('track')).transform).m41,left=Math.abs(-dir*w-x),ms=Math.round(Math.max(170,Math.min(340,v>.3?left/v*1.6:340)));
+  const j=dir?near[dir]:null;
+  if(!x)place(-dir*.01);
+  pg.style.setProperty('--t',ms+'ms');void pg.offsetWidth;pg.classList.add('go');
+  if(dir)place(-dir*w);else{const h=$('grid').offsetHeight;place(0);pg.style.height=h+4+'px'}
+  if(dir){const s=L.fromJd(j);$('mm').value=s.m;$('yy').value=s.y}
+  anim={t:setTimeout(flush,ms+20),end(){if(j!==null)sel=j;rest();if(j!==null){draw();for(const e of [$('mline'),$('mlist')]){e.classList.remove('rise');void e.offsetWidth;e.classList.add('rise')}}}};
+}
+function turn(j){ // chuyển tới tháng chứa ngày j (nút mũi tên, ô chọn tháng năm, Hôm nay)
+  const a=L.fromJd(sel),b=L.fromJd(j);
+  if(still.matches||(a.m===b.m&&a.y===b.y)){sel=j;draw();return}
+  const dir=j>sel?1:-1;side(dir,j);slide(dir);
+}
+{let d=null,moved=false;
+  pg.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button)return;flush();moved=false;d={id:e.pointerId,x:e.clientX,y:e.clientY,on:false,log:[]}});
+  pg.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;let x=e.clientX-d.x;
+    if(!d.on){if(Math.abs(x)<8||Math.abs(x)<Math.abs(e.clientY-d.y)*1.2)return;d.on=moved=true;d.x=e.clientX;x=0;pg.setPointerCapture(d.id);side(-1,beside(-1));side(1,beside(1))}
+    d.log.push([e.timeStamp,e.clientX]);while(d.log.length>2&&e.timeStamp-d.log[0][0]>90)d.log.shift();
+    const w=wide();x=Math.max(-w,Math.min(w,x));d.cur=near[x>0?-1:1]===null?x*.25:x;place(d.cur)});
+  const up=e=>{if(!d||e.pointerId!==d.id)return;const g=d;d=null;if(!g.on)return;
+    const x=g.cur||0,a=g.log[0],b=g.log.at(-1),v=b&&e.timeStamp-b[0]<80&&b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0]):0;
+    let dir=e.type==='pointercancel'?0:Math.abs(v)>.3?(v*x>0?-Math.sign(x):0):Math.abs(x)>wide()*.35?-Math.sign(x):0;
+    if(dir&&near[dir]===null)dir=0;
+    if(still.matches){const j=dir?near[dir]:sel;rest();sel=j;draw()}else slide(dir,Math.abs(v))};
+  pg.addEventListener('pointerup',up);pg.addEventListener('pointercancel',up);
+  pg.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true)}
 function events(){
   const t=now();
   $('mine').innerHTML=evs.map((e,k)=>[nextOf(e,t),e,k]).sort((a,b)=>a[0]-b[0]).map(([j,e,k])=>li(j,e.name,when(j),`<button data-k="${k}" aria-label="Sửa ${esc(e.name)}">Sửa</button>`)).join('')||'<li class="note">Chưa có ngày nào. Thêm ngày giỗ, sinh nhật theo lịch âm, ứng dụng tự tính sang ngày dương mỗi năm.</li>';
@@ -258,20 +311,19 @@ function conv(){
 $('toL').onclick=()=>{setMode('L',cj??sel);conv()};$('toS').onclick=()=>{setMode('S',cj??sel);conv()};
 $('cgo').onclick=()=>{sel=cj;go('ngay')};
 
-function go(v){if(v==='doi'&&view!=='doi')setMode(mode);view=v;draw();scrollTo(0,0)}
+function go(v){flush();if(v==='doi'&&view!=='doi')setMode(mode);view=v;draw();scrollTo(0,0)}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
 function step(n){
-  if(view==='ngay')sel=clamp(sel+n);
-  else if(view==='thang'){const s=L.fromJd(sel);jump(s.m+n,s.y)}else return;
-  draw();
+  if(view==='ngay'){sel=clamp(sel+n);draw()}
+  else if(view==='thang'){flush();const s=L.fromJd(sel);turn(shift(s.m+n,s.y))}
 }
-function jump(m,y){if(m<1){m=12;y--}if(m>12){m=1;y++}const d=L.fromJd(sel).d,n=new Date(Date.UTC(y,m,0)).getUTCDate();sel=clamp(L.jd(Math.min(d,n),m,y))}
+function shift(m,y){if(m<1){m=12;y--}if(m>12){m=1;y++}const d=L.fromJd(sel).d,n=new Date(Date.UTC(y,m,0)).getUTCDate();return clamp(L.jd(Math.min(d,n),m,y))}
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
-$('today').onclick=()=>{sel=now();draw();if(view==='doi'){setMode(mode);conv()}};
-$('mm').onchange=$('yy').onchange=()=>{jump(+$('mm').value,+$('yy').value);draw()};
+$('today').onclick=()=>{flush();if(view==='thang'){turn(now());return}sel=now();draw();if(view==='doi'){setMode(mode);conv()}};
+$('mm').onchange=$('yy').onchange=()=>{const m=+$('mm').value,y=+$('yy').value;flush();turn(shift(m,y))};
 $('grid').onclick=e=>{const b=e.target.closest('button');if(b){sel=+b.dataset.j;draw();$('grid').querySelector('.sel').focus({preventScroll:true})}};
 $('open').onclick=()=>go('ngay');
-for(const id of ['hero','grid']){let x,y;const el=$(id);
+{let x,y;const el=$('hero');
   el.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
   el.addEventListener('touchend',e=>{const a=e.changedTouches[0].clientX-x,b=e.changedTouches[0].clientY-y;if(Math.abs(a)>50&&Math.abs(a)>2*Math.abs(b))step(a<0?1:-1)})}
 addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
