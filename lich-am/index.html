@@ -29,7 +29,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--btn)}
 .photo{position:fixed;inset:0 auto auto 0;width:var(--w);height:calc(var(--w)*1.25 + 44px);background:var(--top);z-index:-1;overflow:hidden}
 .photo img{position:absolute;top:44px;width:100%;display:block;-webkit-mask-image:linear-gradient(#0000,#000 9%);mask-image:linear-gradient(#0000,#000 9%)}
 .photo::after{content:'';position:absolute;inset:0;background:linear-gradient(#0000 46%,#1a100cb8 68%,#1a100ce6)}
-.hero{position:relative;color:#fffaf3;height:calc(var(--w)*1.25 + 24px);display:flex;flex-direction:column;justify-content:space-between;padding:8px 16px 44px;touch-action:pan-y}
+.hero{position:relative;overflow-x:clip;color:#fffaf3;height:calc(var(--w)*1.25 + 24px);display:flex;flex-direction:column;justify-content:space-between;padding:8px 16px 44px;touch-action:pan-y}
 .small .hero{height:calc(var(--w)*.62 + 44px)}.small .day{display:none}
 .bar{min-height:44px;display:flex;gap:8px;align-items:center}
 .bar h1{flex:1;white-space:nowrap;font:500 21px/1.2 var(--serif);text-shadow:0 1px 6px #0008}
@@ -39,7 +39,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--btn)}
 .day p{font-size:16px;line-height:1.35}
 .day b{display:block;font:500 clamp(76px,calc(var(--w)*.235),124px)/.95 var(--serif);letter-spacing:-.03em;font-variant-numeric:lining-nums}
 .day .am b{color:#ffc9ae}
-.sheet{position:relative;background:var(--bg);border-radius:24px 24px 0 0;margin-top:-24px;padding:22px 16px 100px;display:grid;gap:22px;min-height:60vh;align-content:start}
+.sheet{position:relative;overflow-x:clip;background:var(--bg);border-radius:24px 24px 0 0;margin-top:-24px;padding:22px 16px 100px;display:grid;gap:22px;min-height:60vh;align-content:start}
 .sheet>section{display:grid;gap:14px}
 .fest{background:var(--tint);border-radius:14px;padding:12px 16px;display:grid;gap:4px;font:500 18px/1.35 var(--serif)}
 .fest small,.up small{font:400 14px/1.4 var(--sans);color:var(--mute)}
@@ -60,7 +60,7 @@ dt{color:var(--mute);font-size:14px}dd{font-weight:600;line-height:1.35}
 #gp{right:calc(100% + 32px)}#gn{left:calc(100% + 32px)}
 .pager.go{transition:height var(--t) cubic-bezier(.22,.8,.26,1)}.pager.go .track,.pager.go .grid{transition:transform var(--t) cubic-bezier(.22,.8,.26,1),opacity var(--t) linear}
 .rise{animation:rise .26s ease-out}@keyframes rise{from{opacity:0;transform:translateY(8px)}}
-@media(prefers-reduced-motion:reduce){.rise{animation:none}}
+@media(prefers-reduced-motion:reduce){:root:not(.app) .rise{animation:none}}
 .grid span{text-align:center;font-size:14px;color:var(--mute);padding-bottom:4px}
 .grid button{border:1px solid #0000;background:none;padding:3px 0;min-height:52px;display:grid;justify-items:center;align-content:center;gap:2px;position:relative;font:500 19px/1.1 var(--serif)}
 .grid small{font:400 13px/1 var(--sans);color:var(--mute)}
@@ -149,6 +149,7 @@ dialog::backdrop{background:#1a100caa}dialog form{display:grid;gap:14px}textarea
     <h2>Sao lưu</h2>
     <div class="row"><button id="bk">Sao lưu</button><button id="rs">Khôi phục</button></div>
     <p class="note">Danh sách chỉ lưu trên máy này. Trước khi đổi điện thoại hoặc gỡ ứng dụng, ấn Sao lưu rồi giữ đoạn chữ đó ở nơi khác.</p>
+    <p class="note">Lịch âm, phiên bản 1.3</p>
   </section>
 </main>
 <nav id="nav">
@@ -240,7 +241,9 @@ function month(){
 }
 
 // Lật tháng: lưới đi theo ngón tay, thả ra thì trượt nốt sang tháng kế hoặc bật về
-const pg=$('pager'),still=matchMedia('(prefers-reduced-motion:reduce)');
+const pg=$('pager'),rm=matchMedia('(prefers-reduced-motion:reduce)'),
+  // Android báo "giảm chuyển động" cả khi chỉ bật tiết kiệm pin, nên trong app vẫn giữ hiệu ứng lật
+  still={get matches(){return rm.matches&&!window.LichAmApp}};
 let near={},anim=null; // near[-1], near[1]: ngày sẽ chọn ở tháng hai bên
 const wide=()=>$('grid').offsetWidth+32;
 function side(dir,j){near[dir]=j;$(dir<0?'gp':'gn').innerHTML=j===null?'':cells(j).html}
@@ -314,18 +317,36 @@ $('cgo').onclick=()=>{sel=cj;go('ngay')};
 function go(v){flush();if(v==='doi'&&view!=='doi')setMode(mode);view=v;draw();scrollTo(0,0)}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
 function step(n){
-  if(view==='ngay'){sel=clamp(sel+n);draw()}
+  if(view==='ngay')dayTurn(clamp(sel+n))
   else if(view==='thang'){flush();const s=L.fromJd(sel);turn(shift(s.m+n,s.y))}
 }
 function shift(m,y){if(m<1){m=12;y--}if(m>12){m=1;y++}const d=L.fromJd(sel).d,n=new Date(Date.UTC(y,m,0)).getUTCDate();return clamp(L.jd(Math.min(d,n),m,y))}
+// Đổi ngày: số ngày trượt sang bên, ngày mới trượt vào, phần chi tiết hiện lên theo
+const dayEl=document.querySelector('.day'),ease='cubic-bezier(.22,.8,.26,1)';
+function dayTurn(j,from=0){
+  const n=Math.sign(j-sel);if(!n)return;
+  if(still.matches){sel=j;draw();return}
+  dayEl.getAnimations().forEach(a=>a.cancel());
+  const old=dayEl.cloneNode(true),w=innerWidth;old.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));old.setAttribute('aria-hidden','true');
+  Object.assign(old.style,{position:'absolute',left:dayEl.offsetLeft+'px',top:dayEl.offsetTop+'px',width:dayEl.offsetWidth+'px',transform:''});
+  $('hero').append(old);sel=j;draw();
+  const o={duration:320,easing:ease};
+  old.animate([{transform:`translateX(${from}px)`,opacity:1-Math.abs(from)/w},{transform:`translateX(${-n*w*.9}px)`,opacity:0}],o).onfinish=()=>old.remove();
+  dayEl.animate([{transform:`translateX(${n*w*.9+from}px)`,opacity:.2},{transform:'none',opacity:1}],o);
+  $('v-ngay').animate([{transform:`translateX(${n*40}px)`,opacity:0},{transform:'none',opacity:1}],o);
+}
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
-$('today').onclick=()=>{flush();if(view==='thang'){turn(now());return}sel=now();draw();if(view==='doi'){setMode(mode);conv()}};
+$('today').onclick=()=>{flush();if(view==='thang'){turn(now());return}if(view==='ngay'){dayTurn(now());return}sel=now();draw();if(view==='doi'){setMode(mode);conv()}};
 $('mm').onchange=$('yy').onchange=()=>{const m=+$('mm').value,y=+$('yy').value;flush();turn(shift(m,y))};
 $('grid').onclick=e=>{const b=e.target.closest('button');if(b){sel=+b.dataset.j;draw();$('grid').querySelector('.sel').focus({preventScroll:true})}};
 $('open').onclick=()=>go('ngay');
-{let x,y;const el=$('hero');
+{let x,y,m=0;const el=$('hero'),off=()=>{dayEl.style.transform=dayEl.style.opacity=''};
   el.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
-  el.addEventListener('touchend',e=>{const a=e.changedTouches[0].clientX-x,b=e.changedTouches[0].clientY-y;if(Math.abs(a)>50&&Math.abs(a)>2*Math.abs(b))step(a<0?1:-1)})}
+  el.addEventListener('touchmove',e=>{if(view!=='ngay'||still.matches)return;const a=e.touches[0].clientX-x;if(!m&&(Math.abs(a)<8||Math.abs(a)<Math.abs(e.touches[0].clientY-y)*1.2))return;
+    m=a;dayEl.style.transform=`translateX(${a}px)`;dayEl.style.opacity=1-Math.abs(a)/innerWidth},{passive:true});
+  const back=()=>{off();if(m)dayEl.animate([{transform:`translateX(${m}px)`,opacity:1-Math.abs(m)/innerWidth},{transform:'none',opacity:1}],{duration:220,easing:ease});m=0};
+  el.addEventListener('touchcancel',back);
+  el.addEventListener('touchend',e=>{const a=e.changedTouches[0].clientX-x,b=e.changedTouches[0].clientY-y;if(Math.abs(a)>50&&Math.abs(a)>1.2*Math.abs(b)){if(view==='ngay'){const f=m;m=0;off();dayTurn(clamp(sel+(a<0?1:-1)),f)}else step(a<0?1:-1)}else back()})}
 addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
 
 function setT(t,d,m){et=t;opts('ed',R(t==='am'?30:31).map(x=>[x,x]));opts('em',t==='am'?mlun:msol);$('ed').value=Math.min(d,t==='am'?30:31);$('em').value=m;$('eL').setAttribute('aria-pressed',t==='am');$('eS').setAttribute('aria-pressed',t==='duong')}
@@ -350,7 +371,8 @@ $('bform').onsubmit=async e=>{e.preventDefault();
   try{const a=JSON.parse($('btxt').value.trim()),had=new Set(evs.map(x=>JSON.stringify(x))),n=clean(a).filter(x=>!had.has(JSON.stringify(x)));evs.push(...n);save();$('bdlg').close();draw();toast(`Đã thêm ${n.length} ngày`)}catch{toast('Đoạn này không đúng. Hãy sao chép lại toàn bộ.')}};
 
 // Nhắc trước 1 ngày: tính sẵn danh sách rồi giao cho phần Android đặt báo thức
-const app=window.LichAmApp,RK='lich-am-nhac';let rc={mine:true,moon:true,h:8};
+const app=window.LichAmApp;if(app)document.documentElement.classList.add('app');
+const RK='lich-am-nhac';let rc={mine:true,moon:true,h:8};
 try{const o=JSON.parse(localStorage.getItem(RK)||'{}');rc={mine:o.mine!==false,moon:o.moon!==false,h:Number.isInteger(o.h)&&o.h>4&&o.h<23?o.h:8}}catch{}
 opts('rh',R(18).map(x=>[x+4,`${x+4} giờ`]));$('rmine').checked=rc.mine;$('rmoon').checked=rc.moon;$('rh').value=rc.h;
 function reminders(){

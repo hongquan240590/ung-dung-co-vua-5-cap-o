@@ -22,6 +22,7 @@ public class Main extends Activity {
     web.setBackgroundColor(getResources().getColor(R.color.bg, getTheme()));
     WebSettings s = web.getSettings();
     s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
+    s.setCacheMode(WebSettings.LOAD_NO_CACHE); // luôn đọc giao diện của bản vừa cài
     s.setAllowFileAccess(false); s.setAllowContentAccess(false);
     s.setTextZoom(Math.min(s.getTextZoom(), 115)); // chữ hệ thống quá lớn sẽ làm vỡ ô lịch
     web.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
