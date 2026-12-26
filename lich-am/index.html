@@ -32,7 +32,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--btn)}
 .hero{position:relative;overflow-x:clip;color:#fffaf3;height:calc(var(--w)*1.25 + 24px);display:flex;flex-direction:column;justify-content:space-between;padding:8px 16px 44px;touch-action:pan-y}
 .small .hero{height:calc(var(--w)*.62 + 44px)}.small .day{display:none}
 .bar{min-height:44px;display:flex;gap:8px;align-items:center}
-.bar h1{flex:1;white-space:nowrap;font:500 21px/1.2 var(--serif);text-shadow:0 1px 6px #0008}
+.bar h1{flex:1;white-space:nowrap;font:500 21px/1.2 var(--serif);text-shadow:0 1px 6px #0008}.bar small{display:block;font:500 14px/1.3 var(--sans);color:#ffd9c5}#today{padding:8px 12px}
 .hero button{background:#2a1c16b0;border-color:#fffaf33d;color:#fffaf3}
 .day{display:grid;grid-template-columns:1fr 1px 1fr;gap:18px;align-items:start;text-shadow:0 1px 10px #000a}
 .day i{background:#fffaf355;height:80%;align-self:center}
@@ -87,7 +87,10 @@ label.ck{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink
 
 nav{position:fixed;inset:auto auto 0 0;width:var(--w);background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);z-index:2;padding-bottom:env(safe-area-inset-bottom,0px)}
 nav button{border:0;background:none;border-radius:0;min-height:62px;padding:6px 2px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:14px;color:var(--mute)}
-nav svg{width:24px;height:24px}nav [aria-current]{color:var(--hot);font-weight:600}
+nav::before{content:'';position:absolute;top:6px;left:0;width:25%;height:30px;background:var(--tint);clip-path:inset(0 calc(50% - 30px) round 15px);transform:translateX(calc(var(--i,0)*100%));transition:transform .34s cubic-bezier(.22,.8,.26,1)}
+nav button{position:relative;transition:color .25s}nav svg{width:24px;height:24px;transition:transform .34s cubic-bezier(.22,.8,.26,1)}nav [aria-current] svg{transform:scale(1.08)}
+nav button:active svg{transform:scale(.88)}
+nav [aria-current]{color:var(--hot);font-weight:600}
 dialog{border:0;border-radius:22px;background:var(--bg);color:var(--ink);padding:20px 16px;width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px)}
 dialog::backdrop{background:#1a100caa}dialog form{display:grid;gap:14px}textarea{min-height:110px;font-size:16px}
 #toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:5;max-width:90vw}
@@ -102,7 +105,7 @@ dialog::backdrop{background:#1a100caa}dialog form{display:grid;gap:14px}textarea
 <body>
 <div class="photo"><img src="photo.jpg" alt=""></div>
 <header class="hero" id="hero">
-  <div class="bar"><h1 id="wd"></h1><button id="today" hidden>Hôm nay</button>
+  <div class="bar"><h1 id="wd"></h1><button id="today" hidden>Về hôm nay</button>
     <button class="icon" id="prev" aria-label="Lùi"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button class="icon" id="next" aria-label="Tới"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
   <div class="day" aria-live="polite"><div><p>Dương lịch</p><b id="sd"></b><p id="sm"></p></div><i></i><div class="am"><p>Âm lịch</p><b id="ld"></b><p id="lm"></p></div></div>
@@ -149,7 +152,7 @@ dialog::backdrop{background:#1a100caa}dialog form{display:grid;gap:14px}textarea
     <h2>Sao lưu</h2>
     <div class="row"><button id="bk">Sao lưu</button><button id="rs">Khôi phục</button></div>
     <p class="note">Danh sách chỉ lưu trên máy này. Trước khi đổi điện thoại hoặc gỡ ứng dụng, ấn Sao lưu rồi giữ đoạn chữ đó ở nơi khác.</p>
-    <p class="note">Lịch âm, phiên bản 1.3</p>
+    <p class="note">Lịch âm, phiên bản 1.4</p>
   </section>
 </main>
 <nav id="nav">
@@ -200,24 +203,25 @@ const mineOn=(j,l)=>{const s=L.fromJd(j),fd=e=>Math.min(e.d,l.len),sl=new Date(D
 const nextOf=(e,from)=>{for(let j=from;j<from+800;j++)if(mineOn1(e,j))return j};
 const mineOn1=(e,j)=>{if(e.t==='duong'){const s=L.fromJd(j);return e.m===s.m&&Math.min(e.d,new Date(Date.UTC(s.y,s.m,0)).getUTCDate())===s.d}const l=lun(j);return !l.leap&&e.m===l.m&&Math.min(e.d,l.len)===l.d};
 
+const TABS=['ngay','thang','doi','sukien'];
 let sel=now(),view='ngay',cur=now(),mode='L',editing=-1,et='am';
-const away=n=>n===0?'Hôm nay':n>0?`Còn ${n} ngày`:`Đã qua ${-n} ngày`;
 const li=(j,title,sub,attr='')=>{const n=j-now();return `<li><div class="n${n?'':' t'}">${n?`${n}<small>ngày</small>`:'Hôm nay'}</div><div><b>${esc(title)}</b><small>${sub}</small></div>${attr}</li>`};
 const when=j=>{const l=lun(j);return `${wd(j)}, ${fmt(L.fromJd(j))} · ${l.d}/${l.m}${l.leap?' nhuận':''} âm`};
 
 function draw(){
   const s=L.fromJd(sel),i=L.info(s.d,s.m,s.y),t=now();
-  $('wd').textContent=wd(sel)+(sel===t?', hôm nay':'');$('today').hidden=sel===t;
+  {const n=sel-t;$('wd').innerHTML=`${wd(sel)}<small>${n===0?'Hôm nay':n===1?'Ngày mai':n===-1?'Hôm qua':n>0?n+' ngày nữa':-n+' ngày trước'}</small>`}$('today').hidden=sel===t;
   $('sd').textContent=s.d;$('sm').innerHTML=`Tháng ${s.m}<br>Năm ${s.y}`;$('ld').textContent=i.d;$('lm').innerHTML=`T${am(i).slice(1)}<br>Năm ${i.year}`;
   const f=fests(sel,i),m=mineOn(sel,i);
   $('fest').hidden=!f.length&&!m.length;
   $('fest').innerHTML=m.map(e=>`<div>${esc(e.name)}</div>`).join('')+f.map(x=>`<div>${x.name}${x.off?' <small>(nghỉ hưởng lương)</small>':''}</div>`).join('');
-  $('sum').textContent=`Ngày ${i.day}, ${i.good?'hoàng đạo':'hắc đạo'} (${i.sao}). `+(sel===t?tet():away(sel-t)+'.');
+  $('sum').textContent=`Ngày ${i.day}, ${i.good?'hoàng đạo':'hắc đạo'} (${i.sao}). `+(sel===t?tet():'');
   $('facts').innerHTML=[['Ngày',i.day],['Tháng',i.month+(i.leap?' (nhuận)':'')],['Năm',i.year],['Tiết khí',i.tiet+(i.tietStart?', bắt đầu':'')],['Ngũ hành',i.napam],['Trực',i.truc],['Tuổi xung',i.xung],['Tháng âm',i.len===30?'Đủ, 30 ngày':'Thiếu, 29 ngày']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   const h=new Date().getHours();
   $('hours').innerHTML=i.hours.filter(x=>x.good).map(x=>`<li${sel===t&&(h===x.from||h===(x.from+1)%24)?' class="now"':''}><b>${x.chi}</b><span>${x.from}–${x.to} giờ</span></li>`).join('');
   document.body.className=view==='ngay'?'':'small';
-  for(const v of ['ngay','thang','doi','sukien'])$('v-'+v).hidden=v!==view;
+  for(const v of TABS)$('v-'+v).hidden=v!==view;
+  $('nav').style.setProperty('--i',TABS.indexOf(view));
   document.querySelectorAll('nav button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   $('prev').hidden=$('next').hidden=view==='doi'||view==='sukien';
   $('prev').setAttribute('aria-label',view==='thang'?'Tháng trước':'Ngày trước');$('next').setAttribute('aria-label',view==='thang'?'Tháng sau':'Ngày sau');
@@ -314,7 +318,26 @@ function conv(){
 $('toL').onclick=()=>{setMode('L',cj??sel);conv()};$('toS').onclick=()=>{setMode('S',cj??sel);conv()};
 $('cgo').onclick=()=>{sel=cj;go('ngay')};
 
-function go(v){flush();if(v==='doi'&&view!=='doi')setMode(mode);view=v;draw();scrollTo(0,0)}
+// Chuyển tab: trang cũ trượt ra, trang mới trượt vào theo thứ tự tab; tấm nền nâng lên hạ xuống theo chiều cao ảnh
+const sheet=document.querySelector('.sheet');let tab=null;
+function endTab(){if(tab){const f=tab;tab=null;f()}}
+function go(v){
+  flush();endTab();
+  if(v===view){scrollTo({top:0,behavior:'smooth'});return}
+  dayEl.getAnimations().forEach(a=>a.finish());$('v-ngay').getAnimations().forEach(a=>a.finish());
+  const a=$('v-'+view),b=$('v-'+v),dir=TABS.indexOf(v)>TABS.indexOf(view)?1:-1,ra=a.getBoundingClientRect(),top=Math.max(0,sheet.getBoundingClientRect().top),was=view;
+  if(v==='doi')setMode(mode);
+  view=v;draw();scrollTo(0,0);
+  if(still.matches)return;
+  const sn=sheet.getBoundingClientRect(),dy=top-sn.top,W=sn.width,o={duration:340,easing:'cubic-bezier(.22,.8,.26,1)'};
+  a.hidden=false;a.inert=true;a.style.cssText=`position:absolute;top:${ra.top-top}px;left:${ra.left-sn.left}px;width:${ra.width}px;clip-path:inset(${Math.max(0,top-ra.top)}px 0 0)`;
+  const all=[a.animate([{transform:'none',opacity:1},{transform:`translateX(${-dir*W}px)`,opacity:0}],{...o,fill:'forwards'}),
+    b.animate([{transform:`translateX(${dir*W}px)`,opacity:0},{transform:'none',opacity:1}],o)];
+  if(dy)all.push(sheet.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],o));
+  if(v==='ngay'&&dy)all.push(dayEl.animate([{opacity:0},{opacity:1}],o));
+  tab=()=>{all.forEach(x=>x.cancel());a.style.cssText='';a.inert=false;a.hidden=view!==was};
+  const mine=tab;all[1].onfinish=()=>{if(tab===mine)endTab()};
+}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
 function step(n){
   if(view==='ngay')dayTurn(clamp(sel+n))
