@@ -355,7 +355,7 @@ d2d4 d7d5 g1f3 g8f6 c1f4 c7c5 e2e3 b8c6 c2c3|c2c4 e7e5 b1c3 g8f6 g1f3 b8c6 g2g3 
     return level === 4 ? search(500, 6) : search(2500);
   }
   makeBook(); load();
-  return { B, load, fen, legal, make, unmake, inCheck, status, san, search, play, name, sq, uci, evaluate,
+  return { B, load, fen, legal, make, unmake, inCheck, attacked, status, san, search, play, name, sq, uci, evaluate,
     get side() { return side; }, get king() { return K[side]; },
     replay(moves, start) { load(start); for (const m of moves) make(m); },
     perft(d) { if (!d) return 1; let n = 0; for (const m of gen(false)) if (make(m)) { n += this.perft(d - 1); unmake(); } return n; } };

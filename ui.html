@@ -57,7 +57,7 @@ h2{font:500 21px/1.2 var(--serif);margin:0}
 #board>button.last{background:#f0c878}#board>button.d.last{background:#dda550}
 #board>button.sel{background:#fbe08d}#board>button.d.sel{background:#f0c44f}
 #board>button.chk{background:radial-gradient(circle,#d8261c 25%,#d8261c66 75%)}
-#board>button.mine{touch-action:none;cursor:grab}
+#board>button.to{touch-action:none}#board>button.mine{touch-action:none;cursor:grab}
 #board>button.to::after{content:'';position:absolute;inset:35%;border-radius:50%;background:#1f1e1d59}
 #board>button.to.cap::after{inset:5%;background:none;border:clamp(3px,.8vmin,6px) solid #1f1e1d59}
 #board>button.over{box-shadow:inset 0 0 0 4px #fffdf7}
@@ -74,6 +74,7 @@ em.r{left:4%;top:5%}em.f{right:5%;bottom:5%}
 #side{grid-area:side;display:grid;gap:14px;align-content:start}
 #msg{font:500 22px/1.3 var(--serif);min-height:29px}
 .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.castle{display:grid;grid-template-columns:1fr 1fr;gap:8px}.castle button{color:var(--mute);border-style:dashed}.castle button.can{color:var(--ink);background:var(--tint);border:2px solid var(--clay);font-weight:600}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
 .nav{display:flex;align-items:center;gap:4px;margin-bottom:8px}.nav h2{flex:1}
 .nav button{width:44px;padding:0;border:0;background:none;font-size:20px}
@@ -87,6 +88,7 @@ em.r{left:4%;top:5%}em.f{right:5%;bottom:5%}
 #graph{display:block;width:100%;height:76px;margin-top:10px;border-radius:8px;cursor:pointer;background:#3d3b37}
 #sum{margin:8px 0 0;font-size:15px;color:var(--mute)}
 .foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.foot button{flex:1 1 auto;font-size:14px}
+#ver{margin:0 2px;color:var(--mute);font-size:14px}
 #stats{color:var(--mute);font-size:15px;margin:0 2px}
 dialog{border:1px solid var(--line);border-radius:20px;background:var(--bg);color:var(--ink);padding:24px;width:min(440px,calc(100vw - 32px))}
 dialog::backdrop{background:#1f1e1d88}
@@ -116,11 +118,13 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;padding:0;mar
 </main>
 <section id="side">
 <div id="msg" role="status" aria-live="polite"></div>
+<div class="castle"><button id="oo">Nhập thành gần</button><button id="ooo">Nhập thành xa</button></div>
 <div class="acts"><button id="undo">Đi lại</button><button id="hint">Gợi ý</button><button id="flip">Xoay bàn</button><button id="ev" aria-pressed="false">Đánh giá</button><button id="copy">Chép ván</button><button id="resign">Xin thua</button></div>
 <div class="card"><div class="nav"><h2>Biên bản</h2><button data-n="first" aria-label="Về đầu ván">«</button><button data-n="prev" aria-label="Lùi một nước">‹</button><button data-n="next" aria-label="Tiến một nước">›</button><button data-n="last" aria-label="Tới nước mới nhất">»</button></div>
 <div id="moves"></div><svg id="graph" hidden role="img" aria-label="Biểu đồ thế trận qua từng nước"></svg><p id="sum" hidden></p>
 <div class="foot"><button id="review">Phân tích ván cờ</button></div></div>
 <p id="stats"></p>
+<p id="ver">Phiên bản 1.2</p>
 </section>
 </div>
 
@@ -275,6 +279,7 @@ function info() {
   strip($('top'), S.flip ? 0 : 1); strip($('bot'), S.flip ? 1 : 0); tock();
   const n = S.moves.length;
   $('msg').textContent = view < n ? `Đang xem nước ${view} trên ${n}` : S.over ? `${result()}: ${WHY[S.over.why]}` : busy ? 'Máy đang nghĩ' : (S.mode === 'duo' ? `Lượt ${side(C.side)} đi` : 'Đến lượt bạn') + (C.inCheck() ? ', vua đang bị chiếu' : '');
+  $('oo').className = castleMove(1) ? 'can' : ''; $('ooo').className = castleMove(-1) ? 'can' : '';
   $('undo').disabled = !n || reviewing || (S.mode === 'ai' && n < 2 && S.me === 1); $('hint').disabled = !mine() || thinking || reviewing;
   $('resign').disabled = !!S.over || !n; $('review').disabled = n < 2 || reviewing || (S.mode === 'ai' && !S.over); $('copy').disabled = !n;
   $('review').textContent = reviewing ? 'Đang phân tích' : S.over || S.mode === 'duo' ? 'Phân tích ván cờ' : 'Phân tích khi hết ván';
@@ -390,8 +395,10 @@ const idx = b => cells.indexOf(b);
 board.addEventListener('pointerdown', e => {
   handled = false; const b = e.target.closest('#board>button'); if (!b || e.button || drag) return;
   focusI = idx(b); const s = at(focusI), p = C.B[s];
-  if (!mine() || !p || p >> 3 !== C.side) return;
-  if (sel >= 0 && rookTo(sel, s) !== s) return; // để sự kiện chạm lo việc nhập thành
+  if (!mine()) return;
+  // Ô đến nhận nước đi ngay khi chạm xuống: ngón tay có trượt nhẹ cũng không mất nước
+  if (sel >= 0 && s !== sel && legal.some(m => (m & 127) === sel && (m >> 7 & 127) === rookTo(sel, s))) { handled = true; tryMove(sel, s); return; }
+  if (!p || p >> 3 !== C.side) return;
   handled = true; const was = sel === s; sel = s; paint();
   drag = { s, was, x: e.clientX, y: e.clientY, id: e.pointerId, el: pieces.find(k => k.s === s).el, on: false };
 });
@@ -433,6 +440,23 @@ form.onsubmit = e => { e.preventDefault(); $('dlg').close(); pref.col = form.col
 $('cancel').onclick = () => $('dlg').close();
 $('new').onclick = $('r-new').onclick = ask; $('r-close').onclick = () => $('res').close();
 $('undo').onclick = undo;
+// ---- Nút nhập thành: đi luôn, hoặc nói rõ vì sao chưa được ----
+const castleMove = d => mine() && legal.find(m => (m >> 17 & 7) === 2 && ((m >> 7 & 127) > (m & 127)) === (d > 0));
+function whyNot(d) {
+  if (S.over) return 'Ván cờ đã kết thúc';
+  if (view < S.moves.length) return 'Bạn đang xem nước cũ, hãy về nước mới nhất trước';
+  if (!mine()) return 'Chưa đến lượt bạn';
+  const c = C.side, k = c ? 4 : 116, rk = d > 0 ? k + 3 : k - 4, at2 = (m, s) => (m & 127) === s || (m >> 7 & 127) === s;
+  if (S.moves.some((m, i) => (i & 1) === c && (m >> 17 & 7) === 2)) return 'Bạn đã nhập thành rồi';
+  if (S.moves.some(m => (m & 127) === k)) return 'Không nhập thành được: vua đã di chuyển';
+  if (S.moves.some(m => at2(m, rk))) return `Không nhập thành được: xe ở ${C.name(rk)} đã di chuyển hoặc bị bắt`;
+  const by = []; for (let s = k + d; s !== rk; s += d) if (C.B[s]) by.push(`${NAME[C.B[s] & 7]} ở ${C.name(s)}`);
+  if (by.length) return `Chưa được: còn ${by.join(', ')} đứng giữa vua và xe`;
+  if (C.inCheck()) return 'Chưa được: vua đang bị chiếu';
+  const hit = [k + d, k + 2 * d].filter(s => C.attacked(s, c ^ 1)).map(C.name);
+  return `Chưa được: quân địch đang khống chế ô ${hit.join(' và ')}`;
+}
+for (const [id, d] of [['oo', 1], ['ooo', -1]]) $(id).onclick = () => { const m = castleMove(d); if (m) commit(m); else $('msg').textContent = whyNot(d); };
 $('flip').onclick = () => { S.flip ^= 1; store(); draw(true); $('bar').classList.toggle('flip', !!S.flip); };
 $('snd').onclick = () => { pref.sound = !pref.sound; store(); info(); knock('move'); };
 $('ev').onclick = () => { pref.bar = !pref.bar; store(); info(); gauge(); };
