@@ -24,6 +24,7 @@ button.icon{width:44px;padding:0;display:grid;place-items:center;flex:none}
 button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 input:not([type=checkbox]),select,textarea{background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:8px 12px;width:100%}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--btn)}
+h2:focus{outline:none!important}
 :focus-visible{outline:3px solid var(--clay);outline-offset:2px}
 
 .photo{position:fixed;inset:0 auto auto 0;width:var(--w);height:calc(var(--w)*1.25 + 44px);background:var(--top);z-index:-1;overflow:hidden}
@@ -53,7 +54,21 @@ dt{color:var(--mute);font-size:14px}dd{font-weight:600;line-height:1.35}
 .hours b{display:block;font:600 18px/1.3 var(--serif)}.hours span{font-size:14px}
 .note{color:var(--mute);font-size:14px}
 
-.pick{display:flex;gap:8px;align-items:center}.pick select{font:500 19px/1.2 var(--serif);flex:1.25}.pick select+select{flex:1}
+#mpick{justify-self:start;display:flex;align-items:center;gap:8px;font:500 24px/1.2 var(--serif);padding:8px 14px 8px 16px}#mpick svg{width:18px;height:18px;color:var(--hot)}
+.day p svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.5;margin-left:6px;vertical-align:-1px}.day{cursor:pointer}
+/* Vòng số kiểu ổ khóa: mỗi vòng là một trụ 14 mặt quay quanh trục ngang */
+.lock{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;padding:9px 13px;border-radius:20px;background:linear-gradient(#5b473a,#2c201a 22%,#1f1612 78%,#46352b);box-shadow:inset 0 1px 0 #ffffff2e,0 10px 24px -14px #1a100c}
+.lock.one{max-width:170px;width:100%;justify-self:center}
+.lock::before,.lock::after{content:'';position:absolute;top:50%;margin-top:-6px;border:6px solid #0000;z-index:2}
+.lock::before{left:2px;border-left-color:var(--clay);border-right:0}.lock::after{right:2px;border-right-color:var(--clay);border-left:0}
+.wheel{position:relative;height:172px;overflow:hidden;border-radius:9px;background:#140d0a;perspective:620px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.wheel .drum{position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(-100.8px)}
+.wheel b{position:absolute;left:0;right:0;top:50%;height:46px;margin-top:-23px;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(#6b5344,#57422f 12%,#4a382d 50%,#3b2b22 90%,#1d1410);color:#e6d8c5;font:500 27px/1 var(--serif);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.wheel b.txt{font-size:19px}.wheel b.no{visibility:hidden}.wheel b.on{color:#fffaf3}
+.wheel::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0d0705f2,#0d070566 24%,#0000 37%,#0000 63%,#0d070566 76%,#0d0705f2)}
+.wheel::before{content:'';position:absolute;z-index:1;left:0;right:0;top:50%;height:46px;margin-top:-23px;pointer-events:none;border-block:2px solid var(--clay);background:#d977571f}
+.caps{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;padding:0 13px;margin-bottom:6px;text-align:center;font-size:14px;color:var(--mute)}
+#pline{text-align:center;font:500 19px/1.4 var(--serif);min-height:54px}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;align-content:start}
 .pager{position:relative;overflow:hidden;margin:0 -16px;padding:2px 16px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .track{position:relative;will-change:transform}.track .side{position:absolute;top:0;width:100%}
@@ -73,7 +88,6 @@ dt{color:var(--mute);font-size:14px}dd{font-weight:600;line-height:1.35}
 
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:14px;padding:4px}
 .seg button{border:0;background:none;color:var(--mute)}.seg [aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px #0002}
-.f3{display:grid;grid-template-columns:1fr 1.5fr 1.2fr;gap:8px}
 label{display:grid;gap:5px;font-size:14px;color:var(--mute)}label>*{color:var(--ink)}
 label.ck{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink);min-height:44px}
 .res{background:var(--tint);border-radius:16px;padding:18px;display:grid;gap:6px}.res b{font:500 32px/1.15 var(--serif)}
@@ -109,7 +123,7 @@ dialog::backdrop{background:#1a100caa}dialog form{display:grid;gap:14px}textarea
   <div class="bar"><h1 id="wd"></h1><button id="today" hidden>Về hôm nay</button>
     <button class="icon" id="prev" aria-label="Lùi"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button class="icon" id="next" aria-label="Tới"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
-  <div class="day" aria-live="polite"><div><p>Dương lịch</p><b id="sd"></b><p id="sm"></p></div><i></i><div class="am"><p>Âm lịch</p><b id="ld"></b><p id="lm"></p></div></div>
+  <div class="day" aria-live="polite"><div><p>Dương lịch<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></p><b id="sd"></b><p id="sm"></p></div><i></i><div class="am"><p>Âm lịch</p><b id="ld"></b><p id="lm"></p></div></div>
 </header>
 <main class="sheet">
   <section id="v-ngay">
@@ -121,7 +135,7 @@ dialog::backdrop{background:#1a100caa}dialog form{display:grid;gap:14px}textarea
     <p class="note">Hoàng đạo, trực và tuổi xung theo lịch dân gian, chỉ để tham khảo.</p>
   </section>
   <section id="v-thang" hidden>
-    <div class="pick"><select id="mm" aria-label="Tháng"></select><select id="yy" aria-label="Năm"></select></div>
+    <button id="mpick" aria-haspopup="dialog"><span id="mt"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
     <div><div class="grid" id="wk"></div>
     <div class="pager" id="pager"><div class="track" id="track"><div class="grid side" id="gp" inert aria-hidden="true"></div><div class="grid" id="grid"></div><div class="grid side" id="gn" inert aria-hidden="true"></div></div></div></div>
     <div class="line"><p id="mline"></p><button id="open" class="main">Chi tiết</button></div>
@@ -130,7 +144,7 @@ dialog::backdrop{background:#1a100caa}dialog form{display:grid;gap:14px}textarea
   <section id="v-doi" hidden>
     <h2>Đổi ngày</h2>
     <div class="seg"><button id="toL" aria-pressed="true">Dương sang âm</button><button id="toS" aria-pressed="false">Âm sang dương</button></div>
-    <div class="f3"><label>Ngày<select id="cd"></select></label><label>Tháng<select id="cm"></select></label><label>Năm<input id="cy" type="number" inputmode="numeric" min="1901" max="2100"></label></div>
+    <div><div class="caps" aria-hidden="true"><span>Ngày</span><span>Tháng</span><span>Năm</span></div><div class="lock"><div id="cd" aria-label="Ngày"></div><div id="cm" aria-label="Tháng"></div><div id="cy" aria-label="Năm"></div></div></div>
     <label class="ck" id="leapBox"><input type="checkbox" id="cl"><span id="leapTxt"></span></label>
     <div class="res" id="res" aria-live="polite"></div>
     <button id="cgo" class="main">Xem ngày này</button>
@@ -145,7 +159,7 @@ dialog::backdrop{background:#1a100caa}dialog form{display:grid;gap:14px}textarea
       <div class="fest" id="roff" hidden><p>Thông báo đang bị tắt nên chưa nhắc được.</p><button id="rset">Mở cài đặt thông báo</button></div>
       <label class="ck"><input type="checkbox" id="rmine"><span>Giỗ, sinh nhật và ngày của tôi</span></label>
       <label class="ck"><input type="checkbox" id="rmoon"><span>Mồng một và rằm hằng tháng</span></label>
-      <label>Giờ nhắc, vào ngày hôm trước<select id="rh"></select></label>
+      <p>Giờ nhắc, vào ngày hôm trước</p><div class="lock one"><div id="rh" aria-label="Giờ nhắc"></div></div>
       <p class="note" id="rnext"></p>
       <button id="rtest">Gửi thử một thông báo</button>
     </div>
@@ -153,7 +167,7 @@ dialog::backdrop{background:#1a100caa}dialog form{display:grid;gap:14px}textarea
     <h2>Sao lưu</h2>
     <div class="row"><button id="bk">Sao lưu</button><button id="rs">Khôi phục</button></div>
     <p class="note">Danh sách chỉ lưu trên máy này. Trước khi đổi điện thoại hoặc gỡ ứng dụng, ấn Sao lưu rồi giữ đoạn chữ đó ở nơi khác.</p>
-    <p class="note">Lịch âm, phiên bản 1.5</p>
+    <p class="note">Lịch âm, phiên bản 1.6</p>
   </section>
 </main>
 <nav id="nav">
@@ -163,13 +177,16 @@ dialog::backdrop{background:#1a100caa}dialog form{display:grid;gap:14px}textarea
   <button data-v="sukien"><svg viewBox="0 0 24 24"><path d="M12 20s-8-4.6-8-10.4A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.6C20 15.4 12 20 12 20z"/></svg>Sự kiện</button>
 </nav>
 <dialog id="dlg"><form id="form">
-  <h2 id="dt"></h2>
+  <h2 id="dt" tabindex="-1" autofocus></h2>
   <label>Tên<input id="en" maxlength="60" required placeholder="Ví dụ: Giỗ ông nội" autocomplete="off"></label>
   <div class="seg"><button type="button" id="eL">Theo âm lịch</button><button type="button" id="eS">Theo dương lịch</button></div>
-  <div class="f3" style="grid-template-columns:1fr 1.5fr"><label>Ngày<select id="ed"></select></label><label>Tháng<select id="em"></select></label></div>
+  <div><div class="caps" aria-hidden="true"><span>Ngày</span><span>Tháng</span></div><div class="lock"><div id="ed" aria-label="Ngày"></div><div id="em" aria-label="Tháng"></div></div></div>
   <p class="note">Lặp lại mỗi năm. Tháng âm thiếu không có ngày 30 thì tính ngày 29.</p>
   <div class="row"><button type="button" id="del">Xóa</button><button type="button" id="cancel">Đóng</button><button class="main">Lưu</button></div>
 </form></dialog>
+<dialog id="pdlg"><form id="pform"><h2 tabindex="-1" autofocus>Chọn ngày</h2><div><div class="caps" aria-hidden="true"><span>Ngày</span><span>Tháng</span><span>Năm</span></div><div class="lock"><div id="pd" aria-label="Ngày"></div><div id="pm" aria-label="Tháng"></div><div id="py" aria-label="Năm"></div></div></div>
+  <p id="pline" aria-live="polite"></p>
+  <div class="row"><button type="button" id="pcancel">Đóng</button><button type="button" id="pnow">Hôm nay</button><button class="main">Xem</button></div></form></dialog>
 <dialog id="bdlg"><form id="bform"><h2 id="bt"></h2><p class="note" id="bn"></p><textarea id="btxt" aria-label="Nội dung sao lưu"></textarea>
   <div class="row"><button type="button" id="bcancel">Đóng</button><button class="main" id="bok"></button></div></form></dialog>
 <div id="toast" role="status" hidden></div>
@@ -179,7 +196,7 @@ dialog::backdrop{background:#1a100caa}dialog form{display:grid;gap:14px}textarea
 const $=i=>document.getElementById(i),L=Lunar,WD=['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'];
 const AM=['Giêng','Hai','Ba','Tư','Năm','Sáu','Bảy','Tám','Chín','Mười','Mười Một','Chạp'],R=n=>Array.from({length:n},(_,i)=>i+1);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
-const MIN=L.jd(1,2,1901),MAX=L.jd(31,12,2100),clamp=j=>Math.min(MAX,Math.max(MIN,j));
+const MIN=L.jd(1,1,1901),MAX=L.jd(31,12,2100),clamp=j=>Math.min(MAX,Math.max(MIN,j));
 const now=()=>{const t=new Date();return L.jd(t.getDate(),t.getMonth()+1,t.getFullYear())};
 const wd=j=>WD[(j+1)%7],am=l=>`tháng ${AM[l.m-1]}${l.leap?' nhuận':''}`,fmt=s=>`${s.d}/${s.m}/${s.y}`;
 const lun=j=>{const s=L.fromJd(j);return L.toLunar(s.d,s.m,s.y)};
@@ -240,7 +257,7 @@ function cells(at){ // các ô của tháng chứa ngày `at`, với `at` là ng
 }
 $('wk').innerHTML=['T2','T3','T4','T5','T6','T7','CN'].map(x=>`<span>${x}</span>`).join('');
 function month(){
-  const s=L.fromJd(sel),c=cells(sel),i=L.info(s.d,s.m,s.y);$('mm').value=s.m;$('yy').value=s.y;
+  const s=L.fromJd(sel),c=cells(sel),i=L.info(s.d,s.m,s.y);$('mt').textContent=`Tháng ${s.m}, ${s.y}`;
   $('grid').innerHTML=c.html;$('mline').textContent=`${wd(sel)} ${s.d}/${s.m}, tức ${i.d} ${am(i)}, ngày ${i.day}`;
   $('mlist').innerHTML=c.list||'<li class="note">Tháng này không có ngày lễ.</li>';
 }
@@ -267,7 +284,7 @@ function slide(dir,v=0){ // dir 0: bật về chỗ cũ
   if(!x)place(-dir*.01);
   pg.style.setProperty('--t',ms+'ms');void pg.offsetWidth;pg.classList.add('go');
   if(dir)place(-dir*w);else{const h=$('grid').offsetHeight;place(0);pg.style.height=h+4+'px'}
-  if(dir){const s=L.fromJd(j);$('mm').value=s.m;$('yy').value=s.y}
+  if(dir){const s=L.fromJd(j);$('mt').textContent=`Tháng ${s.m}, ${s.y}`}
   anim={t:setTimeout(flush,ms+20),end(){if(j!==null)sel=j;rest();if(j!==null){draw();for(const e of [$('mline'),$('mlist')]){e.classList.remove('rise');void e.offsetWidth;e.classList.add('rise')}}}};
 }
 function turn(j){ // chuyển tới tháng chứa ngày j (nút mũi tên, ô chọn tháng năm, Hôm nay)
@@ -296,26 +313,80 @@ function events(){
   $('soon').innerHTML=o.join('');
 }
 
-const opts=(id,a)=>$(id).innerHTML=a.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
-const msol=R(12).map(m=>[m,'Tháng '+m]),mlun=R(12).map(m=>[m,AM[m-1]]);
-opts('mm',msol);opts('yy',R(200).map(y=>[1900+y,1900+y]));
+const msol=R(12).map(m=>[m,m]),mlun=R(12).map(m=>[m,AM[m-1]]),years=R(200).map(y=>[1900+y,1900+y]),days=n=>R(n).map(d=>[d,d]);
+const dim=(m,y)=>new Date(Date.UTC(y,m,0)).getUTCDate();
+
+// Vòng số ổ khóa. live: gọi mỗi khi sang nấc mới; done: gọi khi vòng đã dừng.
+const W={};let lastTick=0;
+const tickle=()=>{const t=performance.now();if(t-lastTick>28){lastTick=t;try{window.LichAmApp?.tick?.()}catch{}}};
+function wheel(id,{loop=true,live,done}={}){
+  const el=$(id),N=9,A=360/14,H=46,RAD=100.8,mod=(a,n)=>((a%n)+n)%n;
+  el.className='wheel';el.tabIndex=0;el.setAttribute('role','spinbutton');el.innerHTML=`<div class="drum">${'<b></b>'.repeat(N)}</div>`;
+  const face=[...el.querySelectorAll('b')];let list=[[0,'']],pos=0,cur=0,raf=0,ver=0;
+  const fit=p=>loop?p:Math.max(0,Math.min(list.length-1,p)),at=q=>loop?mod(q,list.length):q;
+  function paint(){
+    const c=Math.round(pos);
+    for(let q=c-4;q<=c+4;q++){const f=face[mod(q,N)],i=at(q),key=ver+':'+q;
+      if(f.key!==key){f.key=key;const x=list[i];f.textContent=x?x[1]:'';f.className=x?(isNaN(x[1])?'txt':''):'no'}
+      f.classList.toggle('on',q===c);f.style.transform=`rotateX(${(pos-q)*A}deg) translateZ(${RAD}px)`}
+  }
+  const aria=()=>{el.setAttribute('aria-valuenow',list[cur][0]);el.setAttribute('aria-valuetext',list[cur][1])};
+  function moved(){paint();const i=at(fit(Math.round(pos)));if(i!==cur){cur=i;aria();tickle();live?.()}}
+  const stop=()=>{cancelAnimationFrame(raf);const was=raf;raf=0;return was};
+  function roll(to,tau){ // giảm tốc theo hàm mũ và dừng đúng nấc
+    stop();to=fit(to);if(still.matches||document.hidden){pos=to;moved();done?.();return}
+    const from=pos,t0=performance.now();
+    const f=t=>{const k=Math.exp(-Math.max(0,t-t0)/tau);pos=to+(from-to)*k;
+      if(Math.abs(pos-to)<.004){raf=0;pos=to;moved();done?.();return}moved();raf=requestAnimationFrame(f)};
+    raf=requestAnimationFrame(f);
+  }
+  let d=null,sum=0;
+  el.addEventListener('pointerdown',e=>{if(d||!e.isPrimary||e.button)return;const spin=stop();el.setPointerCapture(e.pointerId);d={id:e.pointerId,y:e.clientY,pos,spin,on:false,log:[[e.timeStamp,e.clientY]]}});
+  el.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const dy=e.clientY-d.y;if(!d.on&&Math.abs(dy)<4)return;d.on=true;
+    d.log.push([e.timeStamp,e.clientY]);while(d.log.length>2&&e.timeStamp-d.log[0][0]>90)d.log.shift();
+    const p=d.pos-dy/H,b=fit(p);pos=b+(p-b)*.3;moved()});
+  const up=e=>{if(!d||e.pointerId!==d.id)return;const g=d;d=null;
+    if(!g.on){const y=e.clientY-el.getBoundingClientRect().top-el.offsetHeight/2;roll(Math.round(pos)+(g.spin||e.type==='pointercancel'?0:Math.round(Math.asin(Math.max(-1,Math.min(1,y/RAD)))*180/Math.PI/A)),90);return}
+    const a=g.log[0],b=g.log.at(-1),v=e.timeStamp-b[0]<70&&b[0]>a[0]?Math.max(-.12,Math.min(.12,-(b[1]-a[1])/(b[0]-a[0])/H)):0,fast=Math.abs(v)>.004;
+    roll(Math.round(pos+(fast?v*320:0)),fast?320:90)};
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  el.addEventListener('wheel',e=>{e.preventDefault();sum+=e.deltaY;if(Math.abs(sum)>=40){roll(Math.round(pos)+Math.sign(sum),90);sum=0}},{passive:false});
+  el.addEventListener('keydown',e=>{const n={ArrowUp:1,ArrowDown:-1,PageUp:5,PageDown:-5}[e.key];if(n){e.preventDefault();roll(Math.round(pos)+n,90)}});
+  return W[id]={
+    get value(){return list[cur][0]},
+    set value(v){stop();cur=Math.max(0,list.findIndex(x=>x[0]===+v));pos=cur;ver++;paint();aria()},
+    // đổi danh sách mà giữ số đang chọn; số bị mất (ví dụ 31) thì lùi về số cuối
+    items(l){if(l.length===list.length&&l.every((x,i)=>x[1]===list[i][1]))return;const v=list[cur][0],i=l.findIndex(x=>x[0]===v);stop();list=l;ver++;
+      if(i>=0){cur=pos=i;paint()}else{cur=l.length-1;pos=cur+.9;roll(cur,90)}aria()}
+  };
+}
+// Hộp chọn ngày mở từ trang Ngày và trang Tháng
+const pj=()=>clamp(L.jd(W.pd.value,W.pm.value,W.py.value));
+const pshow=()=>{W.pd.items(days(dim(W.pm.value,W.py.value)));const j=pj(),l=lun(j);$('pline').textContent=`${wd(j)}, ${l.d} ${am(l)} năm ${L.yearName(l.y)}`};
+wheel('pd',{live:pshow});wheel('pm',{live:pshow});wheel('py',{live:pshow,loop:false});
+W.pm.items(msol);W.py.items(years);
+const pset=j=>{const s=L.fromJd(j);W.pm.value=s.m;W.py.value=s.y;W.pd.items(days(dim(s.m,s.y)));W.pd.value=s.d;pshow()};
+const popen=()=>{flush();endTab();pset(sel);$('pdlg').showModal()};
+wheel('cd',{live:conv});wheel('cm',{live:conv});wheel('cy',{live:conv,loop:false});W.cy.items(years);
+wheel('ed');wheel('em',{live:()=>edays()});
+const DMAX=[31,29,31,30,31,30,31,31,30,31,30,31],edays=()=>W.ed.items(days(et==='am'?30:DMAX[W.em.value-1]));
 function setMode(m,j=sel){mode=m;const s=L.fromJd(j),x=m==='L'?s:lun(j);
-  opts('cd',R(m==='L'?31:30).map(d=>[d,d]));opts('cm',m==='L'?msol:mlun);$('cd').value=x.d;$('cm').value=x.m;$('cy').value=x.y;$('cl').checked=!!x.leap;
+  $('cl').checked=!!x.leap;W.cm.items(m==='L'?msol:mlun);W.cm.value=x.m;W.cy.value=x.y;W.cd.items(days(m==='L'?dim(x.m,x.y):x.len));W.cd.value=x.d;
   $('toL').setAttribute('aria-pressed',m==='L');$('toS').setAttribute('aria-pressed',m==='S')}
 let cj=null;
 function conv(){
-  const d=+$('cd').value,m=+$('cm').value,y=+$('cy').value,good=Number.isInteger(y)&&y>=1901&&y<=2100,lp=good?L.leapMonth(y):0;
+  const m=W.cm.value,y=W.cy.value,lp=L.leapMonth(y);
   $('leapBox').hidden=mode==='L'||lp!==m;$('leapTxt').textContent=`Tháng ${AM[m-1]} nhuận`;cj=null;let err='';
-  if(!good)err='Nhập năm từ 1901 đến 2100.';
-  else if(mode==='L'){const j=L.jd(d,m,y),b=L.fromJd(j);if(b.d===d&&b.m===m)cj=j;else err=`Tháng ${m}/${y} không có ngày ${d}.`}
-  else{const s=L.toSolar(d,m,y,lp===m&&$('cl').checked);if(s)cj=L.jd(s.d,s.m,s.y);else err=`Tháng ${AM[m-1]} năm ${L.yearName(y)} thiếu, chỉ có 29 ngày.`}
+  W.cd.items(days(mode==='L'?dim(m,y):L.monthLen(m,y,lp===m&&$('cl').checked)));const d=W.cd.value;
+  if(mode==='L')cj=L.jd(d,m,y);
+  else{const s=L.toSolar(d,m,y,lp===m&&$('cl').checked);if(s)cj=L.jd(s.d,s.m,s.y);}
   if(cj!==null&&(cj<MIN||cj>MAX)){cj=null;err='Ngày này nằm ngoài khoảng 1901 đến 2100.'}
   $('cgo').disabled=cj===null;
   if(cj===null)$('res').innerHTML=`<p>${err}</p>`;
   else{const s=L.fromJd(cj),i=L.info(s.d,s.m,s.y);$('res').innerHTML=mode==='L'?`<b>${i.d} ${am(i)}</b><p>Năm ${i.year}, ngày ${i.day}</p>`:`<b>${fmt(s)}</b><p>${wd(cj)}, ngày ${i.day}</p>`}
-  if(good){const a=L.toSolar(1,1,y);$('yinfo').textContent=`Năm ${L.yearName(y)}: mồng một Tết là ${wd(L.jd(a.d,a.m,a.y)).toLowerCase()} ${fmt(a)}, ${lp?`nhuận tháng ${AM[lp-1]}`:'không có tháng nhuận'}.`}else $('yinfo').textContent='';
+  {const a=L.toSolar(1,1,y);$('yinfo').textContent=`Năm ${L.yearName(y)}: mồng một Tết là ${wd(L.jd(a.d,a.m,a.y)).toLowerCase()} ${fmt(a)}, ${lp?`nhuận tháng ${AM[lp-1]}`:'không có tháng nhuận'}.`}
 }
-['cd','cm','cy','cl'].forEach(i=>$(i).addEventListener('input',conv));
+$('cl').addEventListener('input',conv);
 $('toL').onclick=()=>{setMode('L',cj??sel);conv()};$('toS').onclick=()=>{setMode('S',cj??sel);conv()};
 $('cgo').onclick=()=>{sel=cj;go('ngay')};
 
@@ -352,7 +423,7 @@ function go(v){if(v===view&&!tab){scrollTo({top:0,behavior:'smooth'});return}end
 // Vuốt ngang trên nội dung để chuyển tab. Ảnh dành cho đổi ngày/tháng, lưới lịch dành cho lật tháng.
 {let d=null,moved=false;
   const down=e=>{moved=false;if(d||!e.isPrimary||e.pointerType==='mouse')return;
-    endTab();if(document.elementFromPoint(e.clientX,e.clientY)?.closest('#pager,input[type=number]'))return;
+    endTab();if(document.elementFromPoint(e.clientX,e.clientY)?.closest('#pager,.wheel'))return;
     if(e.currentTarget===$('hero')&&(view==='ngay'||view==='thang'))return;
     d={id:e.pointerId,el:e.currentTarget,x:e.clientX,y:e.clientY,on:false,log:[],t:null}};
   const move=e=>{if(!d||e.pointerId!==d.id)return;let x=e.clientX-d.x;
@@ -393,7 +464,9 @@ function dayTurn(j,from=0){
 }
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('today').onclick=()=>{flush();if(view==='thang'){turn(now());return}if(view==='ngay'){dayTurn(now());return}sel=now();draw();if(view==='doi'){setMode(mode);conv()}};
-$('mm').onchange=$('yy').onchange=()=>{const m=+$('mm').value,y=+$('yy').value;flush();turn(shift(m,y))};
+$('mpick').onclick=popen;dayEl.addEventListener('click',()=>{if(view==='ngay')popen()});
+$('pcancel').onclick=()=>$('pdlg').close();$('pnow').onclick=()=>pset(now());
+$('pform').onsubmit=e=>{e.preventDefault();const j=pj();$('pdlg').close();if(view==='thang')turn(j);else dayTurn(j)};
 $('grid').onclick=e=>{const b=e.target.closest('button');if(b){sel=+b.dataset.j;draw();$('grid').querySelector('.sel').focus({preventScroll:true})}};
 $('open').onclick=()=>go('ngay');
 {let x,y,m=0,mine=false;const el=$('hero'),off=()=>{dayEl.style.transform=dayEl.style.opacity=''};
@@ -403,20 +476,19 @@ $('open').onclick=()=>go('ngay');
   const back=()=>{off();if(m)dayEl.animate([{transform:`translateX(${m}px)`,opacity:1-Math.abs(m)/innerWidth},{transform:'none',opacity:1}],{duration:220,easing:ease});m=0};
   el.addEventListener('touchcancel',back);
   el.addEventListener('touchend',e=>{if(!mine)return;const a=e.changedTouches[0].clientX-x,b=e.changedTouches[0].clientY-y;if(Math.abs(a)>50&&Math.abs(a)>1.2*Math.abs(b)){if(view==='ngay'){const f=m;m=0;off();dayTurn(clamp(sel+(a<0?1:-1)),f)}else step(a<0?1:-1)}else back()})}
-addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
 
-function setT(t,d,m){et=t;opts('ed',R(t==='am'?30:31).map(x=>[x,x]));opts('em',t==='am'?mlun:msol);$('ed').value=Math.min(d,t==='am'?30:31);$('em').value=m;$('eL').setAttribute('aria-pressed',t==='am');$('eS').setAttribute('aria-pressed',t==='duong')}
+function setT(t,d,m){et=t;W.em.items(t==='am'?mlun:msol);W.em.value=m;edays();W.ed.value=Math.min(d,t==='am'?30:DMAX[m-1]);$('eL').setAttribute('aria-pressed',t==='am');$('eS').setAttribute('aria-pressed',t==='duong')}
 function edit(k){editing=k;const e=evs[k],l=lun(sel);$('dt').textContent=e?'Sửa ngày':'Thêm ngày';$('en').value=e?e.name:'';$('del').hidden=!e;e?setT(e.t,e.d,e.m):setT('am',l.d,l.m);$('dlg').showModal()}
-const other=t=>{if(t===et)return;const e=evs[editing],s=L.fromJd(e?nextOf(e,now()):sel),x=t==='am'?L.toLunar(s.d,s.m,s.y):s;setT(t,x.d,x.m)};
+const other=t=>{if(t===et)return;const s=L.fromJd(nextOf({t:et,d:W.ed.value,m:W.em.value},now())),x=t==='am'?L.toLunar(s.d,s.m,s.y):s;setT(t,x.d,x.m)};
 $('eL').onclick=()=>other('am');$('eS').onclick=()=>other('duong');
 $('add').onclick=$('addDay').onclick=()=>edit(-1);$('cancel').onclick=()=>$('dlg').close();
 $('mine').onclick=e=>{const b=e.target.closest('button');if(b)edit(+b.dataset.k)};
 let undo=null;
 $('del').onclick=()=>{if(undo!==editing){undo=editing;$('del').textContent='Ấn lần nữa để xóa';return}evs.splice(editing,1);save();$('dlg').close();draw();toast('Đã xóa')};
 $('dlg').addEventListener('close',()=>{undo=null;$('del').textContent='Xóa'});
-$('form').onsubmit=e=>{e.preventDefault();const v={name:$('en').value.trim(),t:et,d:+$('ed').value,m:+$('em').value};
+$('form').onsubmit=e=>{e.preventDefault();const v={name:$('en').value.trim(),t:et,d:W.ed.value,m:W.em.value};
   if(!v.name){$('en').value='';$('en').reportValidity();return}
-  if(v.t==='duong'&&v.d>[31,29,31,30,31,30,31,31,30,31,30,31][v.m-1]){toast(`Tháng ${v.m} không có ngày ${v.d}`);$('ed').focus();return}
   editing<0?evs.push(v):evs[editing]=v;save();$('dlg').close();draw();toast('Đã lưu '+v.name)};
 
 let bmode;
@@ -430,7 +502,7 @@ $('bform').onsubmit=async e=>{e.preventDefault();
 const app=window.LichAmApp;if(app)document.documentElement.classList.add('app');
 const RK='lich-am-nhac';let rc={mine:true,moon:true,h:8};
 try{const o=JSON.parse(localStorage.getItem(RK)||'{}');rc={mine:o.mine!==false,moon:o.moon!==false,h:Number.isInteger(o.h)&&o.h>4&&o.h<23?o.h:8}}catch{}
-opts('rh',R(18).map(x=>[x+4,`${x+4} giờ`]));$('rmine').checked=rc.mine;$('rmoon').checked=rc.moon;$('rh').value=rc.h;
+$('rmine').checked=rc.mine;$('rmoon').checked=rc.moon;wheel('rh',{loop:false,done:()=>saveRc()});W.rh.items(R(18).map(x=>[x+4,`${x+4} giờ`]));W.rh.value=rc.h;let saveRc=()=>{};
 function reminders(){
   const o=[],t=now();
   for(let j=t;j<t+800;j++){const l=lun(j),n=rc.mine?mineOn(j,l).map(e=>e.name):[];
@@ -445,7 +517,7 @@ function remind(){
   $('rnext').textContent=n?`Lần nhắc tới: ${rc.h} giờ ${wd(n[0]+2440587).toLowerCase()} ${fmt(L.fromJd(n[0]+2440587))}, cho ${n[1]}.`:'Chưa có gì để nhắc.';
 }
 if(app?.remind){$('rem').hidden=false;$('rweb').hidden=true;window.nhacDoi=remind;
-  for(const i of ['rmine','rmoon','rh'])$(i).addEventListener('change',()=>{rc={mine:$('rmine').checked,moon:$('rmoon').checked,h:+$('rh').value};try{localStorage.setItem(RK,JSON.stringify(rc))}catch{}remind();if((rc.mine||rc.moon)&&!app.canNotify())app.askNotify()});
+  saveRc=()=>{rc={mine:$('rmine').checked,moon:$('rmoon').checked,h:W.rh.value};try{localStorage.setItem(RK,JSON.stringify(rc))}catch{}remind();if((rc.mine||rc.moon)&&!app.canNotify())app.askNotify()};for(const i of ['rmine','rmoon'])$(i).addEventListener('change',saveRc);
   $('rset').onclick=()=>app.openSettings();$('rtest').onclick=()=>{if(app.canNotify())app.test();else app.askNotify()};
   remind();if((rc.mine||rc.moon)&&!app.canNotify())app.askNotify();
   document.addEventListener('visibilitychange',()=>document.hidden||remind())}
@@ -454,7 +526,7 @@ if(app?.remind){$('rem').hidden=false;$('rweb').hidden=true;window.nhacDoi=remin
 const tick=()=>{if(tab)return;const t=now();if(t!==cur){if(sel===cur)sel=t;cur=t;draw()}else if(view==='ngay'&&!document.hidden)draw()};
 setInterval(tick,60000);document.addEventListener('visibilitychange',()=>document.hidden||tick());
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({sel,view,draft:$('dlg').open?{k:editing,n:$('en').value,t:et,d:+$('ed').value,m:+$('em').value}:null}));
+hot?.snapshot?.(()=>({sel,view,draft:$('dlg').open?{k:editing,n:$('en').value,t:et,d:W.ed.value,m:W.em.value}:null}));
 const start=d=>{if(d?.view){sel=clamp(d.sel);if(d.view==='doi')setMode(mode);view=d.view}draw();if(d?.draft){edit(d.draft.k);$('en').value=d.draft.n;setT(d.draft.t,d.draft.d,d.draft.m)}};
 setMode('L');draw();hot?.ready?.(start);
 }

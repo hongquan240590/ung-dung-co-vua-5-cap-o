@@ -47,6 +47,8 @@ public class Main extends Activity {
     @JavascriptInterface public boolean canNotify() { return Remind.enabled(Main.this); }
     @JavascriptInterface public void askNotify() { runOnUiThread(new Runnable() { public void run() { ask(); } }); }
     @JavascriptInterface public void test() { Remind.show(getApplicationContext(), 1, "Lịch âm", "Thông báo đang hoạt động."); }
+    /** Rung nhẹ mỗi nấc của vòng số; tự tắt nếu máy tắt phản hồi rung. */
+    @JavascriptInterface public void tick() { web.post(new Runnable() { public void run() { web.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK); } }); }
     @JavascriptInterface public void openSettings() {
       Intent i = Build.VERSION.SDK_INT >= 26
         ? new Intent("android.settings.APP_NOTIFICATION_SETTINGS").putExtra("android.provider.extra.APP_PACKAGE", getPackageName())
