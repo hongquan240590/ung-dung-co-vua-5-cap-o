@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <title>Lịch âm của Quân</title>
-<meta name="claude:search" content="Lịch âm dương Việt Nam cho điện thoại: xem ngày âm, can chi, tiết khí, ngày hoàng đạo, lịch tháng, đổi ngày âm dương và ghi ngày giỗ, sinh nhật theo lịch âm. Nền là ảnh chân dung bên chim đại bàng, giao diện màu ngà và đất nung, chữ có chân. Vietnamese lunar calendar, lịch vạn niên.">
+<meta name="claude:search" content="Lịch âm dương Việt Nam cho điện thoại: xem ngày âm, can chi, ngày hoàng đạo, lịch tháng, đổi ngày âm dương và ghi ngày giỗ, sinh nhật theo lịch âm. Nền là ảnh chân dung bên chim đại bàng, nền cam đất nung, thẻ màu ngà, chữ có chân. Vietnamese lunar calendar, lịch vạn niên.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap">
 <style>
-:root{color-scheme:light;--bg:#faf9f5;--card:#fff;--soft:#f0eee6;--ink:#141413;--mute:#66645c;--line:#dedbd0;--clay:#d97757;--btn:#b8532f;--onbtn:#fff;--tint:#f6e3da;--hot:#a8431f;--top:#33271f;
+:root{color-scheme:light;--bg:#faf9f5;--card:#faf9f5;--soft:#f0eee6;--ink:#141413;--mute:#66645c;--line:#dedbd0;--clay:#d97757;--btn:#b8532f;--onbtn:#fff;--tint:#f6e3da;--hot:#a8431f;--top:#33271f;
 --serif:'Source Serif 4',Georgia,'Times New Roman',serif;--sans:var(--serif)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#262624;--card:#30302e;--soft:#1f1e1d;--ink:#faf9f5;--mute:#b5b2a7;--line:#45443f;--btn:#d97757;--onbtn:#1f1e1d;--tint:#4a332a;--hot:#f0a184}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#262624;--card:#30302e;--soft:#1f1e1d;--ink:#faf9f5;--mute:#b5b2a7;--line:#45443f;--btn:#d97757;--onbtn:#1f1e1d;--tint:#4a332a;--hot:#f0a184}
 *{box-sizing:border-box;min-width:0}
-html{-webkit-tap-highlight-color:transparent;background:var(--bg)}
+html{-webkit-tap-highlight-color:transparent;background:#d97757}
 body{margin:0;color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;--w:100vw}
 [hidden]{display:none!important}
 h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}ul{list-style:none}
@@ -41,7 +41,12 @@ h2:focus{outline:none!important}
 .day b{display:block;font:500 clamp(76px,calc(var(--w)*.235),124px)/.95 var(--serif);letter-spacing:-.03em;font-variant-numeric:lining-nums}
 .day .am{color:#ffc9ae}
 .day .evt{grid-column:1/-1;display:flex;gap:10px;align-items:center;padding:9px 14px;font-weight:600;line-height:1.35}.evt svg{width:20px;height:20px;flex:none;fill:none;stroke:#ffc9ae;stroke-width:2;stroke-linejoin:round}.evt small{font:400 14px/1.3 var(--sans)}
-.sheet{touch-action:pan-y;position:relative;overflow-x:clip;background:var(--bg);border-radius:24px 24px 0 0;margin-top:-24px;padding:22px 16px 100px;display:grid;gap:22px;min-height:60vh;align-content:start}
+.sheet{touch-action:pan-y;position:relative;overflow-x:clip;background:#d97757;color:#1f1512;border-radius:24px 24px 0 0;margin-top:-24px;padding:22px 16px 100px;display:grid;gap:22px;min-height:60vh;align-content:start}
+.sheet>section>.note,.sheet .caps{color:#3f1a0e}.sheet>section>.main,.head .main{background:#33271f;border-color:#33271f;color:#faf9f5}
+.sheet>section>button:not(.main),.row button:not(.main),.sheet .seg button{color:var(--ink)}.sheet .seg button[aria-pressed=false]{color:var(--mute)}
+.card{background:var(--card);color:var(--ink);border-radius:20px;padding:16px;display:grid;gap:16px}.sheet .res,.sheet .fest,.sheet .line{color:var(--ink)}
+.sheet .res{background:var(--card)}.sheet .line{background:var(--card)}.sheet label.ck{color:var(--ink)}#leapBox,#leapBox span{color:#1f1512!important}
+.up.card{padding-block:4px}.up.card li:first-child{padding-top:12px}.up.card .note{padding-block:12px}.sheet :focus-visible{outline-color:#33271f}
 .sheet>section{display:grid;gap:14px}
 .fest{background:var(--tint);border-radius:14px;padding:12px 16px;display:grid;gap:4px;font:500 18px/1.35 var(--serif)}
 .up small{font:400 14px/1.4 var(--sans);color:var(--mute)}
@@ -92,7 +97,7 @@ label.ck{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink
 .up .n{width:58px;flex:none;text-align:center;color:var(--hot);font:500 26px/1 var(--serif)}.up .n small{display:block;margin-top:3px;color:var(--mute)}
 .up .n.t{font-size:18px}
 .up div:nth-child(2){flex:1;line-height:1.35}.up b{font-weight:600;overflow-wrap:anywhere}.up small{display:block}
-#rem{display:grid;gap:12px}.head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}
 
 nav{position:fixed;inset:auto auto 0 0;width:var(--w);background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);z-index:2;padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -103,6 +108,7 @@ nav button{position:relative;transition:color .25s}nav svg{width:24px;height:24p
 nav button:active svg{transform:scale(.88)}
 nav [aria-current]{color:var(--hot);font-weight:600}
 dialog{border:0;border-radius:22px;background:var(--bg);color:var(--ink);padding:20px 16px;width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px)}
+@media(prefers-color-scheme:light){dialog{--card:#fff}}:root[data-theme=light] dialog{--card:#fff}:root[data-theme=dark] dialog{--card:#30302e}
 dialog::backdrop{background:#1a100caa}dialog form{display:grid;gap:14px}textarea{min-height:110px;font-size:16px}
 #toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:5;max-width:90vw}
 /* Màn rộng: ảnh đứng bên trái, nội dung bên phải */
@@ -123,17 +129,17 @@ dialog::backdrop{background:#1a100caa}dialog form{display:grid;gap:14px}textarea
 </header>
 <main class="sheet">
   <section id="v-ngay">
-    <p class="sum" id="sum"></p>
-    <dl id="facts"></dl>
+    <div class="card"><p class="sum" id="sum"></p>
+    <dl id="facts"></dl></div>
     <button id="addDay">Thêm giỗ, sinh nhật vào ngày này</button>
-    <p class="note">Hoàng đạo, trực và tuổi xung theo lịch dân gian, chỉ để tham khảo.</p>
+    <p class="note">Ngày hoàng đạo, hắc đạo theo lịch dân gian, chỉ để tham khảo.</p>
   </section>
   <section id="v-thang" hidden>
     <button id="mpick" aria-haspopup="dialog"><span id="mt"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
-    <div><div class="grid" id="wk"></div>
+    <div class="card" style="gap:0;overflow:hidden"><div class="grid" id="wk"></div>
     <div class="pager" id="pager"><div class="track" id="track"><div class="grid side" id="gp" inert aria-hidden="true"></div><div class="grid" id="grid"></div><div class="grid side" id="gn" inert aria-hidden="true"></div></div></div></div>
     <div class="line"><p id="mline"></p><button id="open" class="main">Chi tiết</button></div>
-    <h2>Ngày lễ trong tháng</h2><ul class="up" id="mlist"></ul>
+    <h2>Ngày lễ trong tháng</h2><ul class="up card" style="gap:0" id="mlist"></ul>
   </section>
   <section id="v-doi" hidden>
     <h2>Đổi ngày</h2>
@@ -146,10 +152,10 @@ dialog::backdrop{background:#1a100caa}dialog form{display:grid;gap:14px}textarea
   </section>
   <section id="v-sukien" hidden>
     <div class="head"><h2>Ngày của tôi</h2><button id="add" class="main">Thêm ngày</button></div>
-    <ul class="up" id="mine"></ul>
-    <h2>Sắp tới</h2><ul class="up" id="soon"></ul>
+    <ul class="up card" style="gap:0" id="mine"></ul>
+    <h2>Sắp tới</h2><ul class="up card" style="gap:0" id="soon"></ul>
     <h2>Nhắc trước 1 ngày</h2>
-    <div id="rem" hidden>
+    <div id="rem" class="card" hidden>
       <div class="fest" id="roff" hidden><p>Thông báo đang bị tắt nên chưa nhắc được.</p><button id="rset">Mở cài đặt thông báo</button></div>
       <label class="ck"><input type="checkbox" id="rmine"><span>Giỗ, sinh nhật và ngày của tôi</span></label>
       <label class="ck"><input type="checkbox" id="rmoon"><span>Mồng một và rằm hằng tháng</span></label>
@@ -161,7 +167,7 @@ dialog::backdrop{background:#1a100caa}dialog form{display:grid;gap:14px}textarea
     <h2>Sao lưu</h2>
     <div class="row"><button id="bk">Sao lưu</button><button id="rs">Khôi phục</button></div>
     <p class="note">Danh sách chỉ lưu trên máy này. Trước khi đổi điện thoại hoặc gỡ ứng dụng, ấn Sao lưu rồi giữ đoạn chữ đó ở nơi khác.</p>
-    <p class="note">Lịch âm, phiên bản 1.7</p>
+    <p class="note">Lịch âm, phiên bản 1.8</p>
   </section>
 </main>
 <nav id="nav">
@@ -228,7 +234,7 @@ function draw(){
   $('fest').hidden=!f.length&&!m.length;
   $('fest').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><div>'+m.map(e=>`<div>${esc(e.name)}</div>`).join('')+f.map(x=>`<div>${x.name}${x.off?' <small>(nghỉ hưởng lương)</small>':''}</div>`).join('')+'</div>';
   $('sum').textContent=`Ngày ${i.day}, ${i.good?'hoàng đạo':'hắc đạo'} (${i.sao}). `+(sel===t?tet():'');
-  $('facts').innerHTML=[['Ngày',i.day],['Tháng',i.month+(i.leap?' (nhuận)':'')],['Năm',i.year],['Tiết khí',i.tiet+(i.tietStart?', bắt đầu':'')],['Ngũ hành',i.napam],['Trực',i.truc],['Tuổi xung',i.xung],['Tháng âm',i.len===30?'Đủ, 30 ngày':'Thiếu, 29 ngày']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  $('facts').innerHTML=[['Ngày',i.day],['Tháng',i.month+(i.leap?' (nhuận)':'')],['Năm',i.year],['Tháng âm',i.len===30?'Đủ, 30 ngày':'Thiếu, 29 ngày']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   document.body.className=view==='ngay'?'':'small';
   for(const v of TABS)$('v-'+v).hidden=v!==view;
   $('nav').style.setProperty('--i',TABS.indexOf(view));
