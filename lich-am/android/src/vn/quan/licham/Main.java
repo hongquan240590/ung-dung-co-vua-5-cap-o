@@ -6,6 +6,7 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.*;
 import android.provider.Settings;
+import android.speech.RecognizerIntent;
 import android.webkit.*;
 import java.io.*;
 import java.util.*;
@@ -41,7 +42,33 @@ public class Main extends Activity {
     web.loadUrl("https://" + HOST + "/index.html");
   }
 
+  static final int LISTEN = 2;
+  Voice voice;
+  String heard;
+
+  /** Gọi window.<fn>(<arg>) trong trang; arg là JSON. */
+  void js(final String fn, final String arg) {
+    runOnUiThread(new Runnable() { public void run() { web.evaluateJavascript("window." + fn + "&&" + fn + "(" + arg + ")", null); } });
+  }
+  /** Mở hộp nghe có sẵn của máy; hộp này tự xin quyền micro nên app không cần quyền ghi âm. */
+  void listen() {
+    Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+      .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "vi-VN").putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5).putExtra(RecognizerIntent.EXTRA_PROMPT, "Hỏi về ngày, hoặc thêm giỗ, sinh nhật");
+    try { startActivityForResult(i, LISTEN); } catch (ActivityNotFoundException | SecurityException x) { js("nghe", "null"); }
+  }
+  @Override protected void onActivityResult(int code, int result, Intent data) {
+    if (code != LISTEN) return;
+    ArrayList<String> r = result == RESULT_OK && data != null ? data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS) : null;
+    heard = new org.json.JSONArray(r == null ? new ArrayList<String>() : r).toString(); // giao cho trang khi app đã hiện lại
+  }
+
   class Bridge {
+    @JavascriptInterface public void listen() { runOnUiThread(new Runnable() { public void run() { Main.this.listen(); } }); }
+    @JavascriptInterface public void speak(final String text) { runOnUiThread(new Runnable() { public void run() {
+      if (voice == null) voice = new Voice(Main.this);
+      voice.speak(text);
+    } }); }
+    @JavascriptInterface public void hush() { runOnUiThread(new Runnable() { public void run() { if (voice != null) voice.hush(); } }); }
     /** list: [[số ngày từ 1/1/1970, tên, mô tả], ...] */
     @JavascriptInterface public void remind(String list, int hour) { Remind.save(getApplicationContext(), list, hour); }
     @JavascriptInterface public boolean canNotify() { return Remind.enabled(Main.this); }
@@ -78,6 +105,6 @@ public class Main extends Activity {
     });
   }
   @Override protected void onPause() { web.onPause(); super.onPause(); }
-  @Override protected void onResume() { super.onResume(); web.onResume(); }
-  @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
+  @Override protected void onResume() { super.onResume(); web.onResume(); if (heard != null) { js("nghe", heard); heard = null; } }
+  @Override protected void onDestroy() { if (voice != null) voice.close(); web.destroy(); super.onDestroy(); }
 }

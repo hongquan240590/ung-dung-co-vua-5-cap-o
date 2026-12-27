@@ -12,7 +12,7 @@ s = open('../index.html').read()
 s, n = re.subn(r'<link rel="stylesheet" href="https://fonts[^>]+>', '<link rel="stylesheet" href="fonts.css">', s); assert n == 1
 open('out/assets/www/index.html', 'w').write(s)
 PY
-F=../../android/fonts; cp $F/fonts.css ../lunar.js ../photo.jpg out/assets/www/; cp $F/*.woff2 $F/OFL-*.txt out/assets/www/fonts/
+F=../../android/fonts; cp $F/fonts.css ../lunar.js ../voice.js ../photo.jpg out/assets/www/; cp $F/*.woff2 $F/OFL-*.txt out/assets/www/fonts/
 aapt package -f -m -J out/gen -M AndroidManifest.xml -S res -A out/assets -I "$JAR" -F out/a.apk
 javac -nowarn --release 8 -Xlint:-options -cp "$JAR" -d out/cls $(find src out/gen -name '*.java')
 dalvik-exchange --dex --min-sdk-version=23 --output=out/classes.dex out/cls

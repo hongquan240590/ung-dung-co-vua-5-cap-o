@@ -32,6 +32,8 @@ h2:focus{outline:none!important}
 .photo::after{content:'';position:absolute;inset:0;background:linear-gradient(#0000 46%,#1a100cb8 68%,#1a100ce6)}
 .hero{position:relative;overflow-x:clip;color:#fffaf3;height:calc(var(--w)*1.25 + 24px);display:flex;flex-direction:column;justify-content:space-between;padding:8px 16px 44px;touch-action:pan-y}
 .small .hero{height:calc(var(--w)*.62 + 44px)}.small .day{display:none}
+.talk{position:absolute;right:16px;top:62px;display:grid;gap:8px}.small .talk{display:none}.hero .talk button{border-radius:50%}.hero #mic{background:#d97757;border-color:#d97757;color:#1f1512}.hero #spk[aria-pressed=true]{background:#faf9f5;color:#b8532f}
+#vq{color:var(--mute)}#va{font:500 21px/1.4 var(--serif)}#vh li{padding:3px 0}
 .bar{min-height:44px;display:flex;gap:8px;align-items:center}
 .bar h1{flex:1;white-space:nowrap;font:500 21px/1.2 var(--serif);text-shadow:0 1px 6px #0008}.bar small{display:block;font:500 14px/1.3 var(--sans);color:#ffd9c5}#today{padding:8px 12px}
 .hero button{background:#2a1c16b0;border-color:#fffaf33d;color:#fffaf3}
@@ -125,6 +127,8 @@ dialog::backdrop{background:#1a100caa}dialog form{display:grid;gap:14px}textarea
   <div class="bar"><h1 id="wd"></h1><button id="today" hidden>Về hôm nay</button>
     <button class="icon" id="prev" aria-label="Lùi"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button class="icon" id="next" aria-label="Tới"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="talk" id="talk" hidden><button class="icon" id="mic" aria-label="Hỏi bằng giọng nói"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
+    <button class="icon" id="spk" aria-label="Đọc ngày đang xem" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button></div>
   <div class="day" aria-live="polite"><div><p>Dương lịch<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></p><b id="sd"></b><p id="sm"></p></div><div class="am"><p>Âm lịch</p><b id="ld"></b><p id="lm"></p></div><div class="evt" id="fest"></div></div>
 </header>
 <main class="sheet">
@@ -167,7 +171,7 @@ dialog::backdrop{background:#1a100caa}dialog form{display:grid;gap:14px}textarea
     <h2>Sao lưu</h2>
     <div class="row"><button id="bk">Sao lưu</button><button id="rs">Khôi phục</button></div>
     <p class="note">Danh sách chỉ lưu trên máy này. Trước khi đổi điện thoại hoặc gỡ ứng dụng, ấn Sao lưu rồi giữ đoạn chữ đó ở nơi khác.</p>
-    <p class="note">Lịch âm, phiên bản 1.8</p>
+    <p class="note">Lịch âm, phiên bản 1.9</p>
   </section>
 </main>
 <nav id="nav">
@@ -187,10 +191,14 @@ dialog::backdrop{background:#1a100caa}dialog form{display:grid;gap:14px}textarea
 <dialog id="pdlg"><form id="pform"><h2 tabindex="-1" autofocus>Chọn ngày</h2><div><div class="caps" aria-hidden="true"><span>Ngày</span><span>Tháng</span><span>Năm</span></div><div class="lock"><div id="pd" aria-label="Ngày"></div><div id="pm" aria-label="Tháng"></div><div id="py" aria-label="Năm"></div></div></div>
   <p id="pline" aria-live="polite"></p>
   <div class="row"><button type="button" id="pcancel">Đóng</button><button type="button" id="pnow">Hôm nay</button><button class="main">Xem</button></div></form></dialog>
+<dialog id="vdlg"><form method="dialog"><h2 id="vt" tabindex="-1" autofocus>Trả lời</h2><p id="vq"></p><p id="va" aria-live="polite"></p>
+  <ul id="vh" class="note" hidden><li>“Rằm tháng Giêng năm sau là ngày nào?”</li><li>“Còn mấy ngày nữa đến Tết?”</li><li>“Ngày 27 tháng 1 là bao nhiêu âm?”</li><li>“Thêm giỗ ông nội ngày 19 tháng Chạp”</li></ul>
+  <div class="row"><button>Đóng</button><button type="button" id="vread">Nghe lại</button><button type="button" class="main" id="vagain">Nói tiếp</button></div></form></dialog>
 <dialog id="bdlg"><form id="bform"><h2 id="bt"></h2><p class="note" id="bn"></p><textarea id="btxt" aria-label="Nội dung sao lưu"></textarea>
   <div class="row"><button type="button" id="bcancel">Đóng</button><button class="main" id="bok"></button></div></form></dialog>
 <div id="toast" role="status" hidden></div>
 <script src="lunar.js"></script>
+<script src="voice.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),L=Lunar,WD=['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'];
@@ -208,7 +216,7 @@ const ok=e=>e&&typeof e.name==='string'&&e.name.trim()&&(e.t==='am'||e.t==='duon
 const clean=a=>a.filter(ok).map(e=>({name:e.name.trim().slice(0,60),t:e.t,d:e.d,m:e.m}));
 try{evs=clean(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(evs))}catch{toast('Máy không cho lưu. Hãy ấn Sao lưu để giữ danh sách.')}remind()};
-let tt;const toast=s=>{$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,2600)};
+let tt;const toast=s=>{(document.querySelector('dialog[open]')||document.body).append($('toast'));$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,2600)};
 
 function fests(j,l=lun(j)){
   const s=L.fromJd(j),o=[],add=(a,x,y)=>a.forEach(h=>h[0]===x.d&&h[1]===x.m&&o.push({name:h[2],off:h[3]&&y>=h[3]}));
@@ -519,6 +527,37 @@ if(app?.remind){$('rem').hidden=false;$('rweb').hidden=true;window.nhacDoi=remin
   $('rset').onclick=()=>app.openSettings();$('rtest').onclick=()=>{if(app.canNotify())app.test();else app.askNotify()};
   remind();if((rc.mine||rc.moon)&&!app.canNotify())app.askNotify();
   document.addEventListener('visibilitychange',()=>document.hidden||remind())}
+
+// Giọng nói (bản Android): máy nghe và đọc, phần hiểu câu nằm ở voice.js
+const mong=d=>d<=10?`mồng ${d===1?'một':d}`:d===15?'rằm':d;
+function sayDay(j,name){
+  const s=L.fromJd(j),l=lun(j),n=j-now(),f=[...mineOn(j,l).map(e=>e.name),...fests(j,l).map(x=>x.name)],has=f.filter(x=>x!==name&&!/^(Rằm|Mồng) /.test(x));
+  const p=n===0?'Hôm nay':n===1?'Ngày mai':n===-1?'Hôm qua':'';
+  return `${name?name+': ':''}${p?p+' là ':''}${p?wd(j).toLowerCase():wd(j)}, ngày ${s.d} tháng ${s.m} năm ${s.y}. Âm lịch ${l.d===15?'':l.d<=10?'':'ngày '}${mong(l.d)} ${am(l)}, năm ${L.yearName(l.y)}.${has.length?` Có ${has.join(', ')}.`:''}${Math.abs(n)>1?n>0?` Còn ${n} ngày nữa.`:` Đã qua ${-n} ngày.`:''}`;
+}
+const spkOn=v=>$('spk').setAttribute('aria-pressed',v);
+const read=t=>{spkOn(true);app.speak(t)},hush=()=>{spkOn(false);app?.hush?.()};
+window.docXong=e=>{spkOn(false);if(e==='thieu')toast('Máy chưa có giọng đọc tiếng Việt. Vào Cài đặt, tìm "Chuyển văn bản thành giọng nói" để tải.')};
+function answer(q,a,help){$('vq').textContent=q?`Quân nói: “${q}”`:'';$('va').textContent=a;$('vh').hidden=!help;$('vread').hidden=!!help;if(!$('vdlg').open)$('vdlg').showModal();if(!help)read(a)}
+// ds: các cách máy nghe ra, khả năng cao đứng trước; null: máy không có bộ nhận giọng nói
+window.nghe=ds=>{
+  if(ds===null){toast('Máy chưa có ứng dụng nhận giọng nói. Hãy cài hoặc bật ứng dụng Google.');return}
+  if(!ds.length)return;
+  let x=null,q=ds[0];for(const t of ds){const y=hieu(t,{today:now(),evs});if(y&&!(y.act==='go'&&(y.j===null||y.j<MIN||y.j>MAX))){x=y;q=t;break}}
+  if($('vdlg').open&&x?.act!=='go')$('vdlg').close();
+  if(!x){answer(q,'Tôi chưa hiểu câu này. Quân thử nói như sau:',true);return}
+  if(x.act==='month'){const j=shift(x.m,x.y);if(view==='thang')turn(j);else{sel=j;go('thang')}toast(`Tháng ${x.m}, ${x.y}`);return}
+  if(x.act==='add'){edit(-1);$('en').value=x.name;const l=lun(sel);setT(x.t,x.ok?x.d:l.d,x.ok?x.m:l.m);const c=x.t==='am'?`${mong(x.d)} tháng ${AM[x.m-1]} âm lịch`:`${x.d} tháng ${x.m} dương lịch`;
+    const m=!x.ok?'Chưa nghe rõ ngày. Quân chọn ngày rồi ấn Lưu.':x.name?`${x.name}, ${c}. Quân xem lại rồi ấn Lưu.`:`Ngày ${c}. Quân ghi tên rồi ấn Lưu.`;toast(m);read(m);return}
+  if(view==='ngay')dayTurn(x.j);else{sel=x.j;go('ngay')}
+  answer(q,sayDay(x.j,x.name));
+};
+if(app?.listen){
+  $('talk').hidden=false;const listen=()=>{hush();app.listen()};
+  $('mic').onclick=$('vagain').onclick=listen;$('vread').onclick=()=>read($('va').textContent);
+  $('spk').onclick=()=>$('spk').getAttribute('aria-pressed')==='true'?hush():read(sayDay(sel));
+  $('vdlg').addEventListener('close',hush);document.addEventListener('visibilitychange',()=>document.hidden&&hush());
+}
 
 // Qua nửa đêm hoặc mở lại ứng dụng: nếu đang xem hôm nay thì chuyển sang ngày mới
 const tick=()=>{if(tab)return;const t=now();if(t!==cur){if(sel===cur)sel=t;cur=t;draw()}else if(view==='ngay'&&!document.hidden)draw()};
