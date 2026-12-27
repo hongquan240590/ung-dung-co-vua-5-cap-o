@@ -112,7 +112,8 @@ nav [aria-current]{color:var(--hot);font-weight:600}
 dialog{border:0;border-radius:22px;background:var(--bg);color:var(--ink);padding:20px 16px;width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px)}
 @media(prefers-color-scheme:light){dialog{--card:#fff}}:root[data-theme=light] dialog{--card:#fff}:root[data-theme=dark] dialog{--card:#30302e}
 dialog::backdrop{background:#1a100caa}dialog form{display:grid;gap:14px}textarea{min-height:110px;font-size:16px}
-#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:5;max-width:90vw}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:5;max-width:calc(100vw - 32px);width:max-content;text-align:center}
+dialog #toast{bottom:auto;top:20px}
 /* Màn rộng: ảnh đứng bên trái, nội dung bên phải */
 @media(min-width:680px){body{--w:44vw}
 .photo{height:100%}.photo img{top:0;height:100%;object-fit:cover;object-position:62% 50%;mask-image:none;-webkit-mask-image:none}
