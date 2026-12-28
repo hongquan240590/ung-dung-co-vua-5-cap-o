@@ -43,7 +43,6 @@ public class Main extends Activity {
   }
 
   static final int LISTEN = 2;
-  Voice voice;
   String heard;
 
   /** Gọi window.<fn>(<arg>) trong trang; arg là JSON. */
@@ -64,11 +63,6 @@ public class Main extends Activity {
 
   class Bridge {
     @JavascriptInterface public void listen() { runOnUiThread(new Runnable() { public void run() { Main.this.listen(); } }); }
-    @JavascriptInterface public void speak(final String text) { runOnUiThread(new Runnable() { public void run() {
-      if (voice == null) voice = new Voice(Main.this);
-      voice.speak(text);
-    } }); }
-    @JavascriptInterface public void hush() { runOnUiThread(new Runnable() { public void run() { if (voice != null) voice.hush(); } }); }
     /** list: [[số ngày từ 1/1/1970, tên, mô tả], ...] */
     @JavascriptInterface public void remind(String list, int hour) { Remind.save(getApplicationContext(), list, hour); }
     @JavascriptInterface public boolean canNotify() { return Remind.enabled(Main.this); }
@@ -106,5 +100,5 @@ public class Main extends Activity {
   }
   @Override protected void onPause() { web.onPause(); super.onPause(); }
   @Override protected void onResume() { super.onResume(); web.onResume(); if (heard != null) { js("nghe", heard); heard = null; } }
-  @Override protected void onDestroy() { if (voice != null) voice.close(); web.destroy(); super.onDestroy(); }
+  @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
 }

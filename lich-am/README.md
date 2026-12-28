@@ -13,4 +13,4 @@ Lịch âm dương Việt Nam cho điện thoại, chạy không cần mạng.
 
 ## Giọng nói (Android)
 
-`voice.js` hiểu câu nói (thử: `node test/voice.js`). `Main.java` mở hộp nhận giọng nói của máy, `Voice.java` đọc bằng giọng tiếng Việt của máy. App không xin quyền micro hay mạng; việc nghe do ứng dụng nhận giọng nói của máy (thường là Google) thực hiện.
+`voice.js` hiểu câu nói (thử: `node test/voice.js`). `Main.java` mở hộp nhận giọng nói của máy. App không xin quyền micro hay mạng; việc nghe do ứng dụng nhận giọng nói của máy (thường là Google) thực hiện.
