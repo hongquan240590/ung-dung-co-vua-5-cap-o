@@ -96,7 +96,7 @@ public class Main extends Activity {
 
   /** Nút quay lại: đóng hộp thoại, rồi về trang Ngày, rồi mới cất app xuống nền. */
   @Override public void onBackPressed() {
-    web.evaluateJavascript("(()=>{const d=document.querySelector('dialog[open]');if(d){d.close();return true}const n=document.querySelector('nav button');if(n.hasAttribute('aria-current'))return false;n.click();return true})()", new ValueCallback<String>() {
+    web.evaluateJavascript("(()=>{const d=[...document.querySelectorAll('dialog[open]')].pop();if(d){d.close();return true}const n=document.querySelector('nav button');if(n.hasAttribute('aria-current'))return false;n.click();return true})()", new ValueCallback<String>() {
       public void onReceiveValue(String v) { if (!"true".equals(v)) moveTaskToBack(true); }
     });
   }

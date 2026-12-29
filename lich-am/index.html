@@ -165,7 +165,7 @@ dialog #toast{bottom:auto;top:20px}
     <div class="card" style="gap:0;overflow:hidden"><div class="grid" id="wk"></div>
     <div class="pager" id="pager"><div class="track" id="track"><div class="grid side" id="gp" inert aria-hidden="true"></div><div class="grid" id="grid"></div><div class="grid side" id="gn" inert aria-hidden="true"></div></div></div></div>
     <div class="line"><p id="mline"></p><button id="open" class="main">Chi tiết</button></div>
-    <h2>Ngày lễ trong tháng</h2><ul class="up card" style="gap:0" id="mlist"></ul>
+    <h2>Ngày đáng nhớ trong tháng</h2><ul class="up card" style="gap:0" id="mlist"></ul>
   </section>
   <section id="v-lich" hidden>
     <div class="head"><h2>Lịch trình</h2><button id="tadd" class="main">Thêm việc</button></div>
@@ -259,7 +259,7 @@ const ok=e=>e&&typeof e.name==='string'&&e.name.trim()&&(e.t==='am'||e.t==='duon
 const clean=a=>a.filter(ok).map(e=>({name:e.name.trim().slice(0,60),t:e.t,d:e.d,m:e.m}));
 try{evs=clean(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(evs))}catch{toast('Máy không cho lưu. Hãy ấn Sao lưu để giữ danh sách.')}remind()};
-let tt;const toast=s=>{(document.querySelector('dialog[open]')||document.body).append($('toast'));$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,2600)};
+let tt;const toast=s=>{([...document.querySelectorAll('dialog[open]')].pop()||document.body).append($('toast'));$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,2600)};
 
 function fests(j,l=lun(j)){
   const s=L.fromJd(j),o=[],add=(a,x,y)=>a.forEach(h=>h[0]===x.d&&h[1]===x.m&&o.push({name:h[2],off:h[3]&&y>=h[3]}));
@@ -324,7 +324,7 @@ $('wk').innerHTML=['T2','T3','T4','T5','T6','T7','CN'].map(x=>`<span>${x}</span>
 function month(){
   const s=L.fromJd(sel),c=cells(sel),i=L.info(s.d,s.m,s.y);$('mt').textContent=`Tháng ${s.m}, ${s.y}`;
   $('grid').innerHTML=c.html;$('mline').textContent=`${wd(sel)} ${s.d}/${s.m}, tức ${i.d} ${am(i)}, ngày ${i.day}`;
-  $('mlist').innerHTML=c.list||'<li class="note">Tháng này không có ngày lễ.</li>';
+  $('mlist').innerHTML=c.list||'<li class="note">Tháng này chưa có ngày nào.</li>';
 }
 
 // Lật tháng: lưới đi theo ngón tay, thả ra thì trượt nốt sang tháng kế hoặc bật về
@@ -596,7 +596,7 @@ function tshow(){
   const w=!!tdays,ps=[...new Set([...people(),twho])];
   $('tw').innerHTML=ps.map(p=>`<button type="button" data-p="${esc(p)}" aria-pressed="${p===twho}" style="${col(p)}"><i></i>${esc(p)}</button>`).join('')+'<button type="button" data-p="">+ Người khác</button>';
   $('t1').setAttribute('aria-pressed',!w);$('t7').setAttribute('aria-pressed',w);$('tdate').hidden=w;$('tdays').hidden=!w;
-  $('tdate').textContent=`${tj===now()?'Hôm nay, ':tj===now()+1?'Ngày mai, ':''}${when(tj)}`;
+  $('tdate').textContent=`${when(tj).replace(/^[^,]+/,m=>tj===now()?'Hôm nay':tj===now()+1?'Ngày mai':m)}`;
   $('tdays').innerHTML=TH.map((d,i)=>`<button type="button" data-d="${i}" aria-pressed="${!!tdays?.includes(i)}" aria-label="${WD[(i+1)%7]}">${d}</button>`).join('');
   $('toff').hidden=!(tk>=0&&jobs[tk].days&&w&&jobOn(jobs[tk],sel));$('toff').textContent=`${toffs.includes(sel)?'Bỏ nghỉ':'Nghỉ riêng'} buổi ${wd(sel).toLowerCase()} ${fmt(L.fromJd(sel))}`;
 }
@@ -608,20 +608,21 @@ function tedit(k,v){ // k<0: thêm mới, v: điền sẵn từ giọng nói
   $('twn').hidden=true;$('twn').value='';$('tdel').hidden=k<0;tshow();$('tdlg').showModal();$('tdlg').scrollTop=0;
 }
 $('tw').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p){twho=b.dataset.p;$('twn').hidden=true;$('twn').value='';tshow()}else{$('twn').hidden=false;$('twn').focus()}};
-$('t1').onclick=()=>{tdays=null;tshow()};$('t7').onclick=()=>{tdays??=[tj%7];tshow()};
+$('t1').onclick=()=>{if(tdays&&jobs[tk]?.days)tj=Math.max(sel,now());tdays=null;tshow()};$('t7').onclick=()=>{tdays??=[tj%7];tshow()};
 $('tdays').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=+b.dataset.d,o=tdays.includes(d)?tdays.filter(x=>x!==d):[...tdays,d].sort();if(o.length)tdays=o;else toast('Cần ít nhất một ngày trong tuần');tshow()};
 $('tdate').onclick=()=>{pset(tj);$('pdlg').showModal()};
-$('toff').onclick=()=>{toffs=toffs.includes(sel)?toffs.filter(j=>j!==sel):[...toffs,sel];jobs[tk].x=toffs;jsave();$('tdlg').close();draw();toast(toffs.includes(sel)?'Đã ghi nghỉ, buổi này không nhắc':'Đã bỏ nghỉ')};
+$('toff').onclick=()=>{const j=sel;toffs=toffs.includes(j)?toffs.filter(x=>x!==j):[...toffs,j];if(!store())return;sel=j;draw();toast(toffs.includes(j)?'Đã ghi nghỉ, buổi này không nhắc':'Đã bỏ nghỉ')};
 $('tcancel').onclick=()=>$('tdlg').close();let tsure=false;
 $('tdel').onclick=()=>{if(!tsure){tsure=true;$('tdel').textContent=jobs[tk].days?'Ấn lần nữa để xóa mọi buổi':'Ấn lần nữa để xóa';return}jobs.splice(tk,1);jsave();$('tdlg').close();draw();toast('Đã xóa')};
 $('tdlg').addEventListener('close',()=>{tsure=false;$('tdel').textContent='Xóa'});
-$('tform').onsubmit=e=>{e.preventDefault();const name=$('tn').value.trim();if(!name){$('tn').value='';$('tn').reportValidity();return}
+$('tform').onsubmit=e=>{e.preventDefault();const v=store();if(v)toast('Đã lưu '+v.name)};
+function store(){const name=$('tn').value.trim();if(!name){$('tn').value='';$('tn').reportValidity();return null}
   let who=$('twn').value.trim()||twho;who=folk.find(p=>p.toLowerCase()===who.toLowerCase())||who;
   // lịch hằng tuần mới tính từ hôm nay; sửa thì giữ ngày bắt đầu cũ
   const old=jobs[tk],v={name,who,s:t1(),e:t2(),lead:+$('tl').value,j:tdays?(old?.days?old.j:Math.min(tj,now())):tj,...(tdays?{days:tdays,x:toffs}:{})};
   tk<0?jobs.push(v):jobs[tk]=v;jsave();$('tdlg').close();
   const j=nextJob(v,tk<0?now():sel);if(tdays?!jobOn(v,sel):true)if(j!==null)sel=j;if(only&&only!==who)only=null;
-  if(view==='lich')draw();else go('lich');toast('Đã lưu '+name);if(v.lead>=0&&app?.hen&&!app.canNotify())app.askNotify()};
+  if(view==='lich')draw();else go('lich');if(v.lead>=0&&app?.hen&&!app.canNotify())app.askNotify();return v}
 // Nhắc theo giờ: tính sẵn 180 ngày rồi giao cho phần Android; giờ nhắc đã qua mà việc chưa tới thì nhắc lúc bắt đầu
 function hen(){
   if(!app?.hen)return;const o=[],t0=now(),n=Date.now();
