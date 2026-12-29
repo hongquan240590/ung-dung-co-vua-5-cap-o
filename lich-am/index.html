@@ -12,7 +12,7 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#262624;--card:#30302e;--soft:#1f1e1d;--ink:#faf9f5;--mute:#b5b2a7;--line:#45443f;--btn:#d97757;--onbtn:#1f1e1d;--tint:#4a332a;--hot:#f0a184}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#262624;--card:#30302e;--soft:#1f1e1d;--ink:#faf9f5;--mute:#b5b2a7;--line:#45443f;--btn:#d97757;--onbtn:#1f1e1d;--tint:#4a332a;--hot:#f0a184}
 *{box-sizing:border-box;min-width:0}
-html{-webkit-tap-highlight-color:transparent;background:#d97757}
+html{-webkit-tap-highlight-color:transparent;background:#d97757;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;--w:100vw}
 [hidden]{display:none!important}
 h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}ul{list-style:none}
@@ -68,7 +68,7 @@ dt{color:var(--mute);font-size:14px}dd{font-weight:600;line-height:1.35}
 .wheel{position:relative;height:172px;overflow:hidden;border-radius:9px;background:#140d0a;perspective:620px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .wheel .drum{position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(-100.8px)}
 .wheel b{position:absolute;left:0;right:0;top:50%;height:46px;margin-top:-23px;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(#6b5344,#57422f 12%,#4a382d 50%,#3b2b22 90%,#1d1410);color:#e6d8c5;font:500 27px/1 var(--serif);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
-.wheel b.txt{font-size:19px}.wheel b.no{visibility:hidden}.wheel b.on{color:#fffaf3}
+.wheel{container-type:inline-size}.wheel b.txt{font-size:min(19px,17cqi);letter-spacing:-.01em;padding-inline:2px}.wheel b.no{visibility:hidden}.wheel b.on{color:#fffaf3}
 .wheel::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0d0705f2,#0d070566 24%,#0000 37%,#0000 63%,#0d070566 76%,#0d0705f2)}
 .wheel::before{content:'';position:absolute;z-index:1;left:0;right:0;top:50%;height:46px;margin-top:-23px;pointer-events:none;border-block:2px solid var(--clay);background:#d977571f}
 .caps{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;padding:0 13px;margin-bottom:6px;text-align:center;font-size:14px;color:var(--mute)}
@@ -100,12 +100,13 @@ label.ck{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink
 .up .n{width:58px;flex:none;text-align:center;color:var(--hot);font:500 26px/1 var(--serif)}.up .n small{display:block;margin-top:3px;color:var(--mute)}
 .up .n.t{font-size:18px}
 .up div:nth-child(2){flex:1;line-height:1.35}.up b{font-weight:600;overflow-wrap:anywhere}.up small{display:block}
-.head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}
 
-nav{position:fixed;inset:auto auto 0 0;width:var(--w);background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);z-index:2;padding-bottom:env(safe-area-inset-bottom,0px)}
-nav button{border:0;background:none;border-radius:0;min-height:66px;padding:11px 0 6px;display:grid;grid-template-columns:100%;justify-items:center;align-content:start;gap:7px;font-size:clamp(11.5px,3.4vw,14px);line-height:1.25;color:var(--mute)}
-nav button{white-space:nowrap}
+nav{position:fixed;inset:auto auto 0 0;width:var(--w);background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:2;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{border:0;background:none;border-radius:0;min-height:66px;padding:11px 0 6px;display:grid;grid-template-columns:100%;justify-items:center;align-content:start;gap:7px;font-size:clamp(11.5px,3.4vw,14px);color:var(--mute)}
+/* Nhãn dài (Lịch trình, Đổi ngày) được xuống hai dòng thay vì tràn sang ô bên cạnh khi chữ trên máy to; biểu tượng neo theo mép trên nên luôn nằm giữa nền chọn */
+nav button{white-space:normal;text-align:center;line-height:1.2}
 nav::before{content:'';position:absolute;top:6px;left:0;width:20%;height:34px;background:var(--tint);clip-path:inset(0 max(0px,50% - 32px) round 17px);transform:translateX(calc(var(--i,0)*100%));transition:transform .34s cubic-bezier(.22,.8,.26,1)}
 nav.drag::before{transition:none}
 nav button{position:relative;transition:color .25s}nav svg{width:24px;height:24px;transition:transform .34s cubic-bezier(.22,.8,.26,1)}
@@ -116,10 +117,10 @@ nav [aria-current]{color:var(--hot);font-weight:600}
 .chips i,.job i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}.chips [aria-pressed=true]{background:#33271f;border-color:#33271f;color:#faf9f5}
 :root[data-theme=dark] .chips [aria-pressed=true]{background:#faf9f5;color:#141413}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chips [aria-pressed=true]{background:#faf9f5;color:#141413}}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}.week button{border:1px solid #0000;background:none;padding:6px 0;min-height:82px;display:grid;justify-items:center;align-content:start;gap:4px;font:500 20px/1.1 var(--serif);color:var(--ink)}
-.week small{font-size:13px;line-height:1.1;color:var(--mute)}.week .now{color:var(--hot);font-weight:600}.week [aria-pressed=true]{background:var(--btn);color:var(--onbtn)}.week [aria-pressed=true] small{color:inherit}
+.week small{font-size:13px;line-height:1.1;color:var(--mute);white-space:nowrap;letter-spacing:-.02em}.week .now{color:var(--hot);font-weight:600}.week [aria-pressed=true]{background:var(--btn);color:var(--onbtn)}.week [aria-pressed=true] small{color:inherit}
 .week span{display:flex;gap:3px;height:7px}.week span i{width:7px;height:7px;border-radius:50%;background:var(--c)}.week [aria-pressed=true] span i{background:var(--onbtn)}
-.jobs{display:grid;gap:10px}.job{width:100%;text-align:left;display:grid;grid-template-columns:58px 1fr;gap:14px;padding:14px 16px 14px 20px;border-radius:18px;position:relative;overflow:hidden;color:var(--ink);line-height:1.35}
-.job::before{content:'';position:absolute;inset:0 auto 0 0;width:7px;background:var(--c)}.job time{font:500 21px/1.2 var(--serif);font-variant-numeric:lining-nums tabular-nums}.job time small{display:block;font-size:15px;color:var(--mute)}
+.jobs{display:grid;gap:10px}.job{width:100%;text-align:left;display:grid;grid-template-columns:minmax(58px,max-content) minmax(0,1fr);gap:14px;padding:14px 16px 14px 20px;border-radius:18px;position:relative;overflow:hidden;color:var(--ink);line-height:1.35}
+.job::before{content:'';position:absolute;inset:0 auto 0 0;width:7px;background:var(--c)}.job time{white-space:nowrap;font:500 21px/1.2 var(--serif);font-variant-numeric:lining-nums tabular-nums}.job time small{display:block;font-size:15px;color:var(--mute)}
 .job b{display:block;font-weight:600;font-size:18px;overflow-wrap:anywhere}.job div small{display:block;font-size:14px;color:var(--mute);font-weight:400}.job em{font-style:normal;font-weight:600;color:var(--hot)}
 .job.past{opacity:.72}.job.off b,.job.off time{text-decoration:line-through;color:var(--mute)}
 /* Trang Ngày: sự kiện và việc trong ngày cùng nền màu đào trong mờ */
@@ -204,7 +205,7 @@ dialog #toast{bottom:auto;top:20px}
     <h2>Sao lưu</h2>
     <div class="row"><button id="bk">Sao lưu</button><button id="rs">Khôi phục</button></div>
     <p class="note" id="bnote">Ngày của tôi và Lịch trình chỉ lưu trên máy này. Trước khi đổi điện thoại hoặc gỡ ứng dụng, ấn Sao lưu rồi giữ đoạn chữ đó ở nơi khác.</p>
-    <p class="note">Lịch âm, phiên bản 2.1.1</p>
+    <p class="note">Lịch âm, phiên bản 2.1.2</p>
   </section>
 </main>
 <nav id="nav">
