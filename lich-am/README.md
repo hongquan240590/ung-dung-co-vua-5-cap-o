@@ -36,3 +36,7 @@ Người dùng nhắn cho Claude, Claude ghi vào hộp thư `hop-thu/` (Netlify
 - Mỗi mục có `id` và lúc sửa `t`; bản sửa sau thắng, xóa thì để lại dấu. App giữ bản đối chiếu ở `lich-am-noi`.
 - `Nen.java` chạy ngầm khoảng 30 phút một lần, mở `index.html?nen` để dùng chung mã đồng bộ.
 - Thử: `cd hop-thu && npm install && ./chuan-bi.sh && npm test`. Đưa lên: `./chuan-bi.sh <thư mục>` rồi triển khai thư mục đó.
+
+## Bản dùng thử (Lịch Nhà)
+
+`THU=1 android/build.sh` làm ra `android/out-thu/lich-nha.apk` từ cùng mã nguồn: mã gói `vn.lichnha.app` nên cài song song với bản chính, ảnh nền vẽ bằng `thu/nen.py`, không tên riêng, không có mục kết nối và trang bị chặn gọi ra mạng. Các chỗ khác biệt nằm trong `thu/trang.py`; đổi câu chữ ở `index.html` mà lệch thì lệnh đóng gói báo lỗi chứ không bỏ qua.
