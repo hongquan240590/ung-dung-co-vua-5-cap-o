@@ -104,11 +104,11 @@ label.ck{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink
 .row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}
 
 nav{position:fixed;inset:auto auto 0 0;width:var(--w);background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);z-index:2;padding-bottom:env(safe-area-inset-bottom,0px)}
-nav button{border:0;background:none;border-radius:0;min-height:62px;padding:6px 2px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:14px;color:var(--mute)}
-nav button{white-space:nowrap}@media(max-width:350px){nav button{font-size:12.5px;padding-inline:0}}
-nav::before{content:'';position:absolute;top:6px;left:0;width:20%;height:30px;background:var(--tint);clip-path:inset(0 calc(50% - 30px) round 15px);transform:translateX(calc(var(--i,0)*100%));transition:transform .34s cubic-bezier(.22,.8,.26,1)}
+nav button{border:0;background:none;border-radius:0;min-height:66px;padding:11px 0 6px;display:grid;grid-template-columns:100%;justify-items:center;align-content:start;gap:7px;font-size:clamp(11.5px,3.4vw,14px);line-height:1.25;color:var(--mute)}
+nav button{white-space:nowrap}
+nav::before{content:'';position:absolute;top:6px;left:0;width:20%;height:34px;background:var(--tint);clip-path:inset(0 max(0px,50% - 32px) round 17px);transform:translateX(calc(var(--i,0)*100%));transition:transform .34s cubic-bezier(.22,.8,.26,1)}
 nav.drag::before{transition:none}
-nav button{position:relative;transition:color .25s}nav svg{width:24px;height:24px;transition:transform .34s cubic-bezier(.22,.8,.26,1)}nav [aria-current] svg{transform:scale(1.08)}
+nav button{position:relative;transition:color .25s}nav svg{width:24px;height:24px;transition:transform .34s cubic-bezier(.22,.8,.26,1)}
 nav button:active svg{transform:scale(.88)}
 nav [aria-current]{color:var(--hot);font-weight:600}
 /* Lịch trình: mỗi người một màu */
@@ -139,7 +139,7 @@ dialog #toast{bottom:auto;top:20px}
 /* Màn rộng: ảnh đứng bên trái, nội dung bên phải */
 @media(min-width:680px){body{--w:44vw}
 .photo{height:100%}.photo::after{height:100%}.day{margin-top:0}.photo img{top:0;height:100%;object-fit:cover;object-position:62% 50%;mask-image:none;-webkit-mask-image:none}
-.hero,.small .hero{position:fixed;inset:0 auto 62px 0;width:var(--w);height:auto;min-height:0;padding:16px 20px 28px}.small .day{display:grid}
+.hero,.small .hero{position:fixed;inset:0 auto 66px 0;width:var(--w);height:auto;min-height:0;padding:16px 20px 28px}.small .day{display:grid}
 .day b{font-size:clamp(60px,8.4vw,130px)}.day>div{padding:10px 12px}
 .sheet{margin:0 0 0 var(--w);border-radius:0;min-height:100vh;padding:26px max(24px,4vw) 40px}.sheet>section{max-width:640px}}
 #nbox:not([hidden]){display:contents}
@@ -204,7 +204,7 @@ dialog #toast{bottom:auto;top:20px}
     <h2>Sao lưu</h2>
     <div class="row"><button id="bk">Sao lưu</button><button id="rs">Khôi phục</button></div>
     <p class="note" id="bnote">Ngày của tôi và Lịch trình chỉ lưu trên máy này. Trước khi đổi điện thoại hoặc gỡ ứng dụng, ấn Sao lưu rồi giữ đoạn chữ đó ở nơi khác.</p>
-    <p class="note">Lịch âm, phiên bản 2.1</p>
+    <p class="note">Lịch âm, phiên bản 2.1.1</p>
   </section>
 </main>
 <nav id="nav">
