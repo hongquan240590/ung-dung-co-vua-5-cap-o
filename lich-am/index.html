@@ -27,11 +27,11 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--btn)}
 h2:focus{outline:none!important}
 :focus-visible{outline:3px solid var(--clay);outline-offset:2px}
 
-.photo{position:fixed;inset:0 auto auto 0;width:var(--w);height:calc(var(--w)*1.25 + 44px);background:var(--top);z-index:-1;overflow:hidden}
+.photo{position:fixed;inset:0 auto auto 0;width:var(--w);height:100vh;background:linear-gradient(var(--top) 100px,#1c120e 100px);z-index:-1;overflow:hidden}
 .photo img{position:absolute;top:44px;width:100%;display:block;-webkit-mask-image:linear-gradient(#0000,#000 9%);mask-image:linear-gradient(#0000,#000 9%)}
-.photo::after{content:'';position:absolute;inset:0;background:linear-gradient(#0000 46%,#1a100cb8 68%,#1a100ce6)}
-.hero{position:relative;overflow-x:clip;color:#fffaf3;height:calc(var(--w)*1.25 + 24px);display:flex;flex-direction:column;justify-content:space-between;padding:8px 16px 44px;touch-action:pan-y}
-.small .hero{height:calc(var(--w)*.62 + 44px)}.small .day{display:none}
+.photo::after{content:'';position:absolute;inset:0 0 auto;height:calc(var(--w)*1.25 + 44px);background:linear-gradient(#0000 46%,#1a100cb8 68%,#1a100ce6 90%,#1c120e)}
+.hero{position:relative;overflow-x:clip;color:#fffaf3;min-height:calc(var(--w)*1.25 + 24px);display:flex;flex-direction:column;justify-content:space-between;padding:8px 16px 44px;touch-action:pan-y}
+.small .hero{min-height:0;height:calc(var(--w)*.62 + 44px)}.day{margin-top:calc(var(--w)*.6 - 52px)}.small .day{display:none}
 .talk{position:absolute;right:16px;top:62px;display:grid;gap:8px}.small:not(.sukien):not(.lich) .talk{display:none}.hero .talk button{border-radius:50%}.hero #mic{background:#d97757;border-color:#d97757;color:#1f1512}
 #vq{color:var(--mute)}#va{font:500 21px/1.4 var(--serif)}#vh li{padding:3px 0}
 .bar{min-height:44px;display:flex;gap:8px;align-items:center}
@@ -105,6 +105,7 @@ label.ck{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink
 
 nav{position:fixed;inset:auto auto 0 0;width:var(--w);background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);z-index:2;padding-bottom:env(safe-area-inset-bottom,0px)}
 nav button{border:0;background:none;border-radius:0;min-height:62px;padding:6px 2px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:14px;color:var(--mute)}
+nav button{white-space:nowrap}@media(max-width:350px){nav button{font-size:12.5px;padding-inline:0}}
 nav::before{content:'';position:absolute;top:6px;left:0;width:20%;height:30px;background:var(--tint);clip-path:inset(0 calc(50% - 30px) round 15px);transform:translateX(calc(var(--i,0)*100%));transition:transform .34s cubic-bezier(.22,.8,.26,1)}
 nav.drag::before{transition:none}
 nav button{position:relative;transition:color .25s}nav svg{width:24px;height:24px;transition:transform .34s cubic-bezier(.22,.8,.26,1)}nav [aria-current] svg{transform:scale(1.08)}
@@ -122,12 +123,12 @@ nav [aria-current]{color:var(--hot);font-weight:600}
 .job b{display:block;font-weight:600;font-size:18px;overflow-wrap:anywhere}.job div small{display:block;font-size:14px;color:var(--mute);font-weight:400}.job em{font-style:normal;font-weight:600;color:var(--hot)}
 .job.past{opacity:.72}.job.off b,.job.off time{text-decoration:line-through;color:var(--mute)}
 /* Trang Ngày: việc trong ngày là thẻ nâu đậm, sự kiện là ô màu đào */
-#today2{display:block;width:100%;text-align:left;background:#33271fc4;border:1px solid #fffaf33d;color:#faf9f5;border-radius:20px;padding:16px;line-height:1.35}
-#today2 .h{display:flex;justify-content:space-between;align-items:center;font:500 21px/1.2 var(--serif);margin-bottom:10px}#today2 svg{width:20px;height:20px;color:#ffc9ae}
-#today2 .r{display:grid;grid-template-columns:10px 50px 1fr;gap:10px;align-items:baseline;padding:9px 12px;border-radius:12px}#today2 .r+.r{margin-top:2px}
-#today2 i{width:10px;height:10px;border-radius:50%;background:var(--c);filter:brightness(1.45)}#today2 time{font-weight:600;font-variant-numeric:lining-nums tabular-nums}
-#today2 span{overflow-wrap:anywhere}#today2 small{display:block;font-size:14px;color:#f0e2d6}#today2 .r.on{background:#f0a184e0;color:#1f1512;font-weight:600}#today2 .on small{color:#1f1512;font-weight:400}#today2 .on i{background:#1f1512;filter:none}#today2 .r.past{color:#dccbbc}
-#today2 .f{margin:8px 12px 0;font-size:14px;color:#f0e2d6}
+.day .todo{display:block;width:100%;text-align:left;grid-column:1/-1;background:#5e3d2fbf;border:1px solid #fffaf33d;color:#faf9f5;border-radius:20px;padding:12px 10px 10px;line-height:1.35;text-shadow:none}
+.day .todo .h{display:flex;justify-content:space-between;align-items:center;font:500 19px/1.2 var(--serif);margin:0 6px 6px}.day .todo svg{width:20px;height:20px;color:#ffc9ae}
+.day .todo .r{display:grid;grid-template-columns:10px 50px 1fr;gap:10px;align-items:baseline;padding:6px 10px;border-radius:12px}.day .todo .r+.r{margin-top:2px}
+.day .todo i{width:10px;height:10px;border-radius:50%;background:var(--c);filter:brightness(1.45)}.day .todo time{font-weight:600;font-variant-numeric:lining-nums tabular-nums}
+.day .todo span{overflow-wrap:anywhere}.day .todo small{display:block;font-size:14px;color:#f0e2d6}.day .todo .r.on{background:#f0a184e0;color:#1f1512;font-weight:600}.day .todo .on small{color:#1f1512;font-weight:400}.day .todo .on i{background:#1f1512;filter:none}.day .todo .r.past{color:#dccbbc}
+.day .todo .f{margin:4px 10px 0;font-size:14px;color:#f0e2d6}
 .wdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.wdays button{padding:0}.wdays [aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:var(--onbtn)}
 #tdate{width:100%;text-align:left}.caps.two{grid-auto-columns:1fr}
 dialog{border:0;border-radius:22px;background:var(--bg);color:var(--ink);padding:20px 16px;width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px);overscroll-behavior:contain}
@@ -137,8 +138,8 @@ dialog::backdrop{background:#1a100caa}dialog form{display:grid;gap:14px}textarea
 dialog #toast{bottom:auto;top:20px}
 /* Màn rộng: ảnh đứng bên trái, nội dung bên phải */
 @media(min-width:680px){body{--w:44vw}
-.photo{height:100%}.photo img{top:0;height:100%;object-fit:cover;object-position:62% 50%;mask-image:none;-webkit-mask-image:none}
-.hero,.small .hero{position:fixed;inset:0 auto 62px 0;width:var(--w);height:auto;padding:16px 20px 28px}.small .day{display:grid}
+.photo{height:100%}.photo::after{height:100%}.day{margin-top:0}.photo img{top:0;height:100%;object-fit:cover;object-position:62% 50%;mask-image:none;-webkit-mask-image:none}
+.hero,.small .hero{position:fixed;inset:0 auto 62px 0;width:var(--w);height:auto;min-height:0;padding:16px 20px 28px}.small .day{display:grid}
 .day b{font-size:clamp(60px,8.4vw,130px)}.day>div{padding:10px 12px}
 .sheet{margin:0 0 0 var(--w);border-radius:0;min-height:100vh;padding:26px max(24px,4vw) 40px}.sheet>section{max-width:640px}}
 </style>
@@ -150,11 +151,10 @@ dialog #toast{bottom:auto;top:20px}
     <button class="icon" id="prev" aria-label="Lùi"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button class="icon" id="next" aria-label="Tới"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
   <div class="talk" id="talk" hidden><button class="icon" id="mic" aria-label="Hỏi bằng giọng nói"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button></div>
-  <div class="day" aria-live="polite"><div><p>Dương lịch<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></p><b id="sd"></b><p id="sm"></p></div><div class="am"><p>Âm lịch</p><b id="ld"></b><p id="lm"></p></div><div class="evt" id="fest"></div></div>
+  <div class="day" aria-live="polite"><div><p>Dương lịch<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></p><b id="sd"></b><p id="sm"></p></div><div class="am"><p>Âm lịch</p><b id="ld"></b><p id="lm"></p></div><div class="evt" id="fest"></div><button class="todo" id="today2" hidden></button></div>
 </header>
 <main class="sheet">
   <section id="v-ngay">
-    <button id="today2" hidden></button>
     <div class="card"><p class="sum" id="sum"></p>
     <dl id="facts"></dl></div>
     <button id="addDay">Thêm giỗ, sinh nhật vào ngày này</button>
@@ -522,10 +522,11 @@ function dayTurn(j,from=0){
   dayEl.getAnimations().forEach(a=>a.cancel());
   const old=dayEl.cloneNode(true),w=innerWidth;old.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));old.setAttribute('aria-hidden','true');
   Object.assign(old.style,{position:'absolute',left:dayEl.offsetLeft+'px',top:dayEl.offsetTop+'px',width:dayEl.offsetWidth+'px',transform:''});
-  $('hero').append(old);sel=j;draw();
+  const y0=sheet.getBoundingClientRect().top;$('hero').append(old);sel=j;draw();const dy=y0-sheet.getBoundingClientRect().top;
   const o={duration:320,easing:ease};
   old.animate([{transform:`translateX(${from}px)`,opacity:1-Math.abs(from)/w},{transform:`translateX(${-n*w*.9}px)`,opacity:0}],o).onfinish=()=>old.remove();
   dayEl.animate([{transform:`translateX(${n*w*.9+from}px)`,opacity:.2},{transform:'none',opacity:1}],o);
+  if(dy)sheet.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],o); // ảnh dài ngắn theo số việc
   $('v-ngay').animate([{transform:`translateX(${n*40}px)`,opacity:0},{transform:'none',opacity:1}],o);
 }
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
@@ -561,10 +562,11 @@ $('form').onsubmit=e=>{e.preventDefault();const v={name:$('en').value.trim(),t:e
 function todo(){
   const all=jobsOn(sel).filter(([t])=>!isOff(t,sel)).map(x=>x[0]),t0=now(),m=nowMin(),done=t=>sel<t0||sel===t0&&(t.e===t.s?t.s<m:(t.e<t.s?t.e+1440:t.e)<=m);
   $('today2').hidden=!all.length;if(!all.length)return;
-  const rest=all.filter(t=>!done(t)),list=rest.length?rest:all,n=all.length-rest.length,hi=sel===t0?rest[0]:null,more=list.length-4;
-  $('today2').innerHTML=`<div class="h">${sel===t0?rest.length?`Hôm nay còn ${rest.length} việc`:'Hôm nay đã xong việc':sel===t0+1?`Ngày mai có ${all.length} việc`:`Có ${all.length} việc`}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></div>`
-    +list.slice(0,4).map(t=>`<div class="r${t===hi?' on':done(t)?' past':''}" style="${col(t.who)}"><i></i><time>${hm(t.s)}</time><span>${esc(t.name)}${t.who==='Tôi'?'':` · ${esc(t.who)}`}${t===hi?`<small>${t.s<=m?'Đang diễn ra':'Còn '+left(t.s-m)}</small>`:''}</span></div>`).join('')
+  const rest=all.filter(t=>!done(t)),list=rest.length?rest:all,n=all.length-rest.length,hi=sel===t0?rest[0]:null,more=list.length-3;
+  const html=`<div class="h">${sel===t0?rest.length?`Hôm nay còn ${rest.length} việc`:'Hôm nay đã xong việc':sel===t0+1?`Ngày mai có ${all.length} việc`:`Có ${all.length} việc`}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></div>`
+    +list.slice(0,3).map(t=>`<div class="r${t===hi?' on':done(t)?' past':''}" style="${col(t.who)}"><i></i><time>${hm(t.s)}</time><span>${esc(t.name)}${t.who==='Tôi'?'':` · ${esc(t.who)}`}${t===hi?`<small>${t.s<=m?'Đang diễn ra':'Còn '+left(t.s-m)}</small>`:''}</span></div>`).join('')
     +(more>0||n&&rest.length?`<div class="f">${[more>0&&`Thêm ${more} việc nữa`,n&&rest.length&&`Đã qua ${n} việc`].filter(Boolean).join(' · ')}</div>`:'');
+  if(todo.was!==html)$('today2').innerHTML=todo.was=html;
 }
 // Trang Lịch trình
 function plan(){
@@ -583,7 +585,7 @@ const left=m=>m<60?`${m} phút`:`${m/60|0} giờ${m%60?` ${m%60} phút`:''}`,dn=
 const slideIn=n=>{if(!still.matches)for(const i of ['week','jobs'])$(i).animate([{transform:`translateX(${n*60}px)`,opacity:0},{transform:'none',opacity:1}],{duration:260,easing:ease})};
 $('twho').onclick=e=>{const b=e.target.closest('button');if(b){only=b.dataset.p||null;plan()}};
 $('week').onclick=e=>{const b=e.target.closest('button');if(b){const n=Math.sign(+b.dataset.j-sel);sel=+b.dataset.j;draw();if(n&&!still.matches)$('jobs').animate([{transform:`translateX(${n*40}px)`,opacity:0},{transform:'none',opacity:1}],{duration:240,easing:ease})}};
-$('jobs').onclick=e=>{const b=e.target.closest('button');if(b)tedit(+b.dataset.k)};$('tadd').onclick=()=>tedit(-1);$('today2').onclick=()=>{only=null;go('lich')};
+$('jobs').onclick=e=>{const b=e.target.closest('button');if(b)tedit(+b.dataset.k)};$('tadd').onclick=()=>tedit(-1);$('today2').onclick=e=>{e.stopPropagation();only=null;go('lich')};
 
 let tk=-1,tj=0,tdays=null,twho='Tôi',tdur=60,toffs=[];
 const H24=Array.from({length:24},(_,i)=>[i,i]),M5=Array.from({length:12},(_,i)=>[i*5,String(i*5).padStart(2,'0')]);
