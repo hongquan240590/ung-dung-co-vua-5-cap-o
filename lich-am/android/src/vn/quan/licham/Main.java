@@ -52,7 +52,7 @@ public class Main extends Activity {
   /** Mở hộp nghe có sẵn của máy; hộp này tự xin quyền micro nên app không cần quyền ghi âm. */
   void listen() {
     Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-      .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "vi-VN").putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5).putExtra(RecognizerIntent.EXTRA_PROMPT, "Hỏi về ngày, hoặc thêm giỗ, sinh nhật");
+      .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "vi-VN").putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5).putExtra(RecognizerIntent.EXTRA_PROMPT, "Hỏi ngày, đặt lịch, thêm giỗ, sinh nhật");
     try { startActivityForResult(i, LISTEN); } catch (ActivityNotFoundException | SecurityException x) { js("nghe", "null"); }
   }
   @Override protected void onActivityResult(int code, int result, Intent data) {
@@ -65,9 +65,11 @@ public class Main extends Activity {
     @JavascriptInterface public void listen() { runOnUiThread(new Runnable() { public void run() { Main.this.listen(); } }); }
     /** list: [[số ngày từ 1/1/1970, tên, mô tả], ...] */
     @JavascriptInterface public void remind(String list, int hour) { Remind.save(getApplicationContext(), list, hour); }
+    /** Lịch trình, list: [[lúc nhắc, lúc bắt đầu (ms), tên, mô tả], ...] */
+    @JavascriptInterface public void hen(String list) { Remind.saveTimed(getApplicationContext(), list); }
     @JavascriptInterface public boolean canNotify() { return Remind.enabled(Main.this); }
     @JavascriptInterface public void askNotify() { runOnUiThread(new Runnable() { public void run() { ask(); } }); }
-    @JavascriptInterface public void test() { Remind.show(getApplicationContext(), 1, "Lịch âm", "Thông báo đang hoạt động."); }
+    @JavascriptInterface public void test() { Remind.show(getApplicationContext(), Remind.CH, 1, "Lịch âm", "Thông báo đang hoạt động."); }
     /** Rung nhẹ mỗi nấc của vòng số; tự tắt nếu máy tắt phản hồi rung. */
     @JavascriptInterface public void tick() { web.post(new Runnable() { public void run() { web.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK); } }); }
     @JavascriptInterface public void openSettings() {

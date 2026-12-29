@@ -14,3 +14,7 @@ Lịch âm dương Việt Nam cho điện thoại, chạy không cần mạng.
 ## Giọng nói (Android)
 
 `voice.js` hiểu câu nói (thử: `node test/voice.js`). `Main.java` mở hộp nhận giọng nói của máy. App không xin quyền micro hay mạng; việc nghe do ứng dụng nhận giọng nói của máy (thường là Google) thực hiện.
+
+## Lịch trình
+
+Việc một lần hoặc hằng tuần, theo giờ và theo người; lưu trong máy (`lich-am-lich-trinh`). Trang web tính sẵn giờ nhắc của 180 ngày tới, `Remind.java` đặt báo thức đúng phút cho lần kế tiếp. Mở app thì danh sách được tính lại.

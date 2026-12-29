@@ -11,7 +11,8 @@ import org.json.*;
  * API mới hơn 23 được gọi qua reflection vì bộ đóng gói dùng android-23.
  */
 public class Remind extends BroadcastReceiver {
-  static final String CH = "nhac";
+  static final String CH = "nhac", CH2 = "lich";
+  static final long LATE = 15 * 60000L; // máy tắt rồi bật lại muộn quá 15 phút thì thôi
 
   @Override public void onReceive(Context c, Intent i) { run(c, true); }
 
@@ -19,6 +20,12 @@ public class Remind extends BroadcastReceiver {
 
   static void save(Context c, String json, int hour) {
     prefs(c).edit().putString("list", json).putInt("hour", hour).commit();
+    run(c, false);
+  }
+
+  /** Lịch trình: [[lúc nhắc, lúc bắt đầu (ms), tên, mô tả], ...] */
+  static void saveTimed(Context c, String json) {
+    prefs(c).edit().putString("timed", json).commit();
     run(c, false);
   }
 
@@ -48,15 +55,33 @@ public class Remind extends BroadcastReceiver {
         if (old.contains(key)) { done.add(key); continue; }
         if (!can) continue;
         // Đến đúng ngày mà mới mở app thì trang Ngày đã hiện sẵn, không cần bật thông báo nữa
-        if (now < start || fromAlarm) show(c, key.hashCode(), e.getString(1), (now < start ? "Ngày mai, " : "Hôm nay, ") + e.getString(2));
+        if (now < start || fromAlarm) show(c, CH, key.hashCode(), e.getString(1), (now < start ? "Ngày mai, " : "Hôm nay, ") + e.getString(2));
         done.add(key);
       }
     } catch (JSONException x) { /* danh sách hỏng: lần mở app sau sẽ ghi lại */ }
+    boolean exact = false;
+    try {
+      JSONArray a = new JSONArray(p.getString("timed", "[]"));
+      for (int k = 0; k < a.length(); k++) {
+        JSONArray e = a.getJSONArray(k);
+        long fire = e.getLong(0), start = e.getLong(1);
+        if (now >= start + LATE) continue;
+        String key = start + "|" + e.getString(2);
+        if (old.contains(key)) { done.add(key); continue; }
+        if (now < fire) { if (fire < next) { next = fire; exact = true; } continue; }
+        // app đang mở vừa giao danh sách mới thì phần đã đến giờ được trang dời sang lúc bắt đầu
+        if (!can || !fromAlarm) continue;
+        show(c, CH2, key.hashCode(), e.getString(2), e.getString(3));
+        done.add(key);
+      }
+    } catch (JSONException x) { /* như trên */ }
     p.edit().putStringSet("done", done).commit();
     AlarmManager m = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
     PendingIntent pi = PendingIntent.getBroadcast(c, 0, new Intent(c, Remind.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     m.cancel(pi);
-    if (next != Long.MAX_VALUE) m.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi);
+    if (next == Long.MAX_VALUE) return;
+    if (exact) try { m.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi); return; } catch (SecurityException x) { /* máy không cho báo đúng phút: dùng cách dưới */ }
+    m.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi);
   }
 
   static NotificationManager nm(Context c) { return (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE); }
@@ -67,16 +92,16 @@ public class Remind extends BroadcastReceiver {
     catch (Exception x) { return true; }
   }
 
-  static void show(Context c, int id, String title, String text) {
+  static void show(Context c, String kind, int id, String title, String text) {
     Notification.Builder b = new Notification.Builder(c).setSmallIcon(R.drawable.nhac).setColor(0xffd97757)
       .setContentTitle(title).setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text)).setAutoCancel(true)
       .setCategory(Notification.CATEGORY_REMINDER).setDefaults(Notification.DEFAULT_ALL)
       .setContentIntent(PendingIntent.getActivity(c, 0, new Intent(c, Main.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
     if (android.os.Build.VERSION.SDK_INT >= 26) try {
       Class<?> ch = Class.forName("android.app.NotificationChannel");
-      Object o = ch.getConstructor(String.class, CharSequence.class, int.class).newInstance(CH, "Nhắc ngày âm lịch", 3);
+      Object o = ch.getConstructor(String.class, CharSequence.class, int.class).newInstance(kind, CH2.equals(kind) ? "Nhắc lịch trình" : "Nhắc ngày âm lịch", CH2.equals(kind) ? 4 : 3);
       NotificationManager.class.getMethod("createNotificationChannel", ch).invoke(nm(c), o);
-      Notification.Builder.class.getMethod("setChannelId", String.class).invoke(b, CH);
+      Notification.Builder.class.getMethod("setChannelId", String.class).invoke(b, kind);
     } catch (Exception x) { android.util.Log.e("LichAm", "Không tạo được kênh thông báo", x); }
     nm(c).notify(id, b.build());
   }
