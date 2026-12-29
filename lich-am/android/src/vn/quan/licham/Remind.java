@@ -6,7 +6,7 @@ import java.util.*;
 import org.json.*;
 
 /**
- * Nhắc trước 1 ngày. Trang web tính sẵn danh sách [ngày, tên, mô tả] cho hơn 2 năm tới; lớp này lưu lại,
+ * Nhắc trước 1, 2, 3 hoặc 7 ngày. Trang web tính sẵn danh sách [ngày, tên, mô tả, số ngày báo trước (không có: 1)] cho hơn 2 năm tới; lớp này lưu lại,
  * luôn đặt đúng một báo thức cho lần nhắc kế tiếp, và đặt lại sau khi khởi động máy, đổi giờ, cập nhật app.
  * API mới hơn 23 được gọi qua reflection vì bộ đóng gói dùng android-23.
  */
@@ -29,6 +29,12 @@ public class Remind extends BroadcastReceiver {
     run(c, false);
   }
 
+  /** Chữ dùng trong thông báo, theo ngôn ngữ chọn ở trang Cài đặt; chưa có thì dùng tiếng Việt. */
+  static void words(Context c, String json) { prefs(c).edit().putString("chu", json).commit(); }
+  static String w(Context c, String key, String vi) {
+    try { return new JSONObject(prefs(c).getString("chu", "{}")).optString(key, vi); } catch (JSONException x) { return vi; }
+  }
+
   /** 0 giờ địa phương của ngày (tính theo số ngày từ 1/1/1970), cộng thêm số ngày và giờ. */
   static long at(long epochDay, int plusDays, int hour) {
     Calendar u = Calendar.getInstance(TimeZone.getTimeZone("UTC")); u.setTimeInMillis(epochDay * 86400000L);
@@ -48,14 +54,15 @@ public class Remind extends BroadcastReceiver {
       JSONArray a = new JSONArray(p.getString("list", "[]"));
       for (int k = 0; k < a.length(); k++) {
         JSONArray e = a.getJSONArray(k);
-        long day = e.getLong(0), fire = at(day, -1, hour), start = at(day, 0, 0);
-        if (now >= at(day, 1, 0)) continue;
+        int n = Math.max(1, e.optInt(3, 1));
+        long day = e.getLong(0), fire = at(day, -n, hour), start = at(day, 0, 0);
+        if (now >= at(day, n == 1 ? 1 : 1 - n, 0)) continue; // mốc 2, 3, 7 ngày chỉ có giá trị trong đúng ngày nhắc
         if (now < fire) { next = Math.min(next, fire); continue; }
-        String key = day + "|" + e.getString(1);
+        String key = day + "|" + e.getString(1) + (n == 1 ? "" : "|" + n);
         if (old.contains(key)) { done.add(key); continue; }
         if (!can) continue;
         // Đến đúng ngày mà mới mở app thì trang Ngày đã hiện sẵn, không cần bật thông báo nữa
-        if (now < start || fromAlarm) show(c, CH, key.hashCode(), e.getString(1), (now < start ? "Ngày mai, " : "Hôm nay, ") + e.getString(2));
+        if (now < start || fromAlarm) show(c, CH, key.hashCode(), e.getString(1), (n > 1 ? w(c, "con", "Còn %d ngày, ").replace("%d", "" + n) : now < start ? w(c, "mai", "Ngày mai, ") : w(c, "nay", "Hôm nay, ")) + e.getString(2));
         done.add(key);
       }
     } catch (JSONException x) { /* danh sách hỏng: lần mở app sau sẽ ghi lại */ }
@@ -99,7 +106,7 @@ public class Remind extends BroadcastReceiver {
       .setContentIntent(PendingIntent.getActivity(c, 0, new Intent(c, Main.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
     if (android.os.Build.VERSION.SDK_INT >= 26) try {
       Class<?> ch = Class.forName("android.app.NotificationChannel");
-      Object o = ch.getConstructor(String.class, CharSequence.class, int.class).newInstance(kind, CH2.equals(kind) ? "Nhắc lịch trình" : "Nhắc ngày âm lịch", CH2.equals(kind) ? 4 : 3);
+      Object o = ch.getConstructor(String.class, CharSequence.class, int.class).newInstance(kind, CH2.equals(kind) ? w(c, "lich", "Nhắc lịch trình") : w(c, "nhac", "Nhắc ngày âm lịch"), CH2.equals(kind) ? 4 : 3);
       NotificationManager.class.getMethod("createNotificationChannel", ch).invoke(nm(c), o);
       Notification.Builder.class.getMethod("setChannelId", String.class).invoke(b, kind);
     } catch (Exception x) { android.util.Log.e("LichAm", "Không tạo được kênh thông báo", x); }

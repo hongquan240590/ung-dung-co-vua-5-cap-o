@@ -7,7 +7,15 @@ Lịch âm dương Việt Nam cho điện thoại, chạy không cần mạng (m
 - Đóng gói APK: `android/build.sh`. Giữ `android/licham.keystore` và `android/keystore.pass` để ra bản cập nhật cài đè được.
 - Kiểm tra lịch 1901–2100: `node test/dump.js | python3 test/check.py`.
 
-## Nhắc trước 1 ngày (Android)
+## Cài đặt (từ 2.2)
+
+Mở bằng nút bánh răng ở tab Sự kiện. Lưu ở `lich-am-cai-dat`, ảnh nền tự chọn ở `lich-am-anh` (1080 x 1350, chỉ nằm trên máy).
+
+- Ngôn ngữ: chữ trong mã viết dạng `_('Việt', 'Anh')`; chữ viết sẵn trong HTML và tên ngày lễ nằm ở bảng `EN` (nghĩa tiếng Anh không được trùng nhau vì bảng dùng cả hai chiều). Chữ của thông báo giao cho Android qua `LichAmApp.loi`.
+- Cỡ chữ: mọi cỡ chữ nhân với `--z`.
+- Android đọc hộ ảnh vừa chọn qua địa chỉ `anh-moi`; ảnh trang không đọc được (HEIC) thì đổi sang JPEG.
+
+## Nhắc trước 1, 2, 3 hoặc 7 ngày (Android)
 
 `index.html` tính danh sách nhắc cho 800 ngày tới rồi gọi `LichAmApp.remind`. `Remind.java` lưu danh sách, đặt báo thức cho lần kế tiếp và đặt lại sau khi khởi động máy, đổi giờ hoặc cập nhật app. Danh sách được làm mới mỗi lần mở app.
 

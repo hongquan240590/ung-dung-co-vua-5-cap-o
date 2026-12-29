@@ -6,6 +6,7 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.*;
 import android.provider.Settings;
+import android.graphics.*;
 import android.speech.RecognizerIntent;
 import android.webkit.*;
 import java.io.*;
@@ -40,12 +41,39 @@ public class Main extends Activity {
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
         if (!HOST.equals(r.getUrl().getHost())) return null;
         String p = r.getUrl().getPath().substring(1);
+        if (p.equals("anh-moi")) return anhMoi(c, "jpg".equals(r.getUrl().getQuery() == null ? "" : r.getUrl().getQuery().replaceAll(".*&", "")));
         String t = p.endsWith(".html") ? "text/html" : p.endsWith(".css") ? "text/css" : p.endsWith(".js") ? "text/javascript" : p.endsWith(".jpg") ? "image/jpeg" : p.endsWith(".woff2") ? "font/woff2" : "application/octet-stream";
         try { return new WebResourceResponse(t, t.startsWith("text") ? "utf-8" : null, c.getAssets().open("www/" + p)); }
-        catch (IOException e) { return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", new HashMap<String, String>(), new ByteArrayInputStream(new byte[0])); }
+        catch (IOException e) { return khong(); }
       }
       @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return true; }
     });
+  }
+
+  static final int ANH = 3;
+  static volatile Uri anh; // ảnh nền vừa chọn, trang lấy qua địa chỉ anh-moi để căn và lưu
+  boolean coAnh;
+
+  static WebResourceResponse khong() { return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", new HashMap<String, String>(), new ByteArrayInputStream(new byte[0])); }
+  /** jpg: giải mã rồi nén lại thành JPEG, dùng khi trang không đọc được định dạng gốc (ví dụ HEIC). */
+  static WebResourceResponse anhMoi(Context c, boolean jpg) {
+    Uri u = anh; if (u == null) return khong();
+    try {
+      ContentResolver r = c.getContentResolver();
+      if (!jpg) { String t = r.getType(u); return new WebResourceResponse(t == null ? "image/*" : t, null, r.openInputStream(u)); }
+      BitmapFactory.Options o = new BitmapFactory.Options(); o.inJustDecodeBounds = true;
+      InputStream a = r.openInputStream(u); BitmapFactory.decodeStream(a, null, o); a.close();
+      o.inSampleSize = 1; while (Math.max(o.outWidth, o.outHeight) / o.inSampleSize > 4096) o.inSampleSize *= 2;
+      o.inJustDecodeBounds = false; a = r.openInputStream(u); Bitmap b = BitmapFactory.decodeStream(a, null, o); a.close();
+      if (b == null) return khong();
+      ByteArrayOutputStream z = new ByteArrayOutputStream(); b.compress(Bitmap.CompressFormat.JPEG, 90, z); b.recycle();
+      return new WebResourceResponse("image/jpeg", null, new ByteArrayInputStream(z.toByteArray()));
+    } catch (IOException | RuntimeException x) { android.util.Log.e("LichAm", "Không đọc được ảnh", x); return khong(); }
+  }
+  /** Mở bộ chọn ảnh của máy; không cần quyền đọc thư viện vì chỉ nhận đúng ảnh người dùng chọn. */
+  void chonAnh() {
+    try { startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE), ANH); }
+    catch (ActivityNotFoundException x) { android.util.Log.e("LichAm", "Máy không có bộ chọn ảnh", x); }
   }
 
   static final int LISTEN = 2;
@@ -58,10 +86,11 @@ public class Main extends Activity {
   /** Mở hộp nghe có sẵn của máy; hộp này tự xin quyền micro nên app không cần quyền ghi âm. */
   void listen() {
     Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-      .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "vi-VN").putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5).putExtra(RecognizerIntent.EXTRA_PROMPT, "Hỏi ngày, đặt lịch, thêm giỗ, sinh nhật");
+      .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "vi-VN").putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5).putExtra(RecognizerIntent.EXTRA_PROMPT, Remind.w(this, "hoi", "Hỏi ngày, đặt lịch, thêm giỗ, sinh nhật"));
     try { startActivityForResult(i, LISTEN); } catch (ActivityNotFoundException | SecurityException x) { js("nghe", "null"); }
   }
   @Override protected void onActivityResult(int code, int result, Intent data) {
+    if (code == ANH && result == RESULT_OK && data != null && data.getData() != null) { anh = data.getData(); coAnh = true; }
     if (code != LISTEN) return;
     ArrayList<String> r = result == RESULT_OK && data != null ? data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS) : null;
     heard = new org.json.JSONArray(r == null ? new ArrayList<String>() : r).toString(); // giao cho trang khi app đã hiện lại
@@ -73,12 +102,15 @@ public class Main extends Activity {
     @JavascriptInterface public void remind(String list, int hour) { Remind.save(getApplicationContext(), list, hour); }
     /** Lịch trình, list: [[lúc nhắc, lúc bắt đầu (ms), tên, mô tả], ...] */
     @JavascriptInterface public void hen(String list) { Remind.saveTimed(getApplicationContext(), list); }
+    /** Chữ trong thông báo theo ngôn ngữ đang chọn. */
+    @JavascriptInterface public void loi(String json) { Remind.words(getApplicationContext(), json); }
+    @JavascriptInterface public void anh() { runOnUiThread(new Runnable() { public void run() { chonAnh(); } }); }
     /** Bật tắt việc tự cập nhật ngầm từ hộp thư nối với Claude. */
     @JavascriptInterface public void nen(boolean on) { Nen.set(getApplicationContext(), on); }
     @JavascriptInterface public void xong() { }
     @JavascriptInterface public boolean canNotify() { return Remind.enabled(Main.this); }
     @JavascriptInterface public void askNotify() { runOnUiThread(new Runnable() { public void run() { ask(); } }); }
-    @JavascriptInterface public void test() { Remind.show(getApplicationContext(), Remind.CH, 1, "Lịch âm", "Thông báo đang hoạt động."); }
+    @JavascriptInterface public void test() { Remind.show(getApplicationContext(), Remind.CH, 1, Remind.w(Main.this, "ten", "Lịch âm"), Remind.w(Main.this, "thu", "Thông báo đang hoạt động.")); }
     /** Rung nhẹ mỗi nấc của vòng số; tự tắt nếu máy tắt phản hồi rung. */
     @JavascriptInterface public void tick() { web.post(new Runnable() { public void run() { web.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK); } }); }
     @JavascriptInterface public void openSettings() {
@@ -103,13 +135,13 @@ public class Main extends Activity {
     web.evaluateJavascript("window.nhacDoi&&nhacDoi()", null);
   }
 
-  /** Nút quay lại: đóng hộp thoại, rồi về trang Ngày, rồi mới cất app xuống nền. */
+  /** Nút quay lại: trong Cài đặt thì về danh mục, còn lại đóng hộp thoại, rồi về trang Ngày, rồi mới cất app xuống nền. */
   @Override public void onBackPressed() {
-    web.evaluateJavascript("(()=>{const d=[...document.querySelectorAll('dialog[open]')].pop();if(d){d.close();return true}const n=document.querySelector('nav button');if(n.hasAttribute('aria-current'))return false;n.click();return true})()", new ValueCallback<String>() {
+    web.evaluateJavascript("(()=>{const d=[...document.querySelectorAll('dialog[open]')].pop();if(d){if(d.dispatchEvent(new Event('cancel',{cancelable:true})))d.close();return true}const n=document.querySelector('nav button');if(n.hasAttribute('aria-current'))return false;n.click();return true})()", new ValueCallback<String>() {
       public void onReceiveValue(String v) { if (!"true".equals(v)) moveTaskToBack(true); }
     });
   }
   @Override protected void onPause() { dangMo = false; web.onPause(); super.onPause(); }
-  @Override protected void onResume() { super.onResume(); dangMo = true; web.onResume(); if (heard != null) { js("nghe", heard); heard = null; } }
+  @Override protected void onResume() { super.onResume(); dangMo = true; web.onResume(); if (heard != null) { js("nghe", heard); heard = null; } if (coAnh) { coAnh = false; js("coAnh", ""); } }
   @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
 }
