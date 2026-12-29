@@ -122,13 +122,13 @@ nav [aria-current]{color:var(--hot);font-weight:600}
 .job::before{content:'';position:absolute;inset:0 auto 0 0;width:7px;background:var(--c)}.job time{font:500 21px/1.2 var(--serif);font-variant-numeric:lining-nums tabular-nums}.job time small{display:block;font-size:15px;color:var(--mute)}
 .job b{display:block;font-weight:600;font-size:18px;overflow-wrap:anywhere}.job div small{display:block;font-size:14px;color:var(--mute);font-weight:400}.job em{font-style:normal;font-weight:600;color:var(--hot)}
 .job.past{opacity:.72}.job.off b,.job.off time{text-decoration:line-through;color:var(--mute)}
-/* Trang Ngày: việc trong ngày là thẻ nâu đậm, sự kiện là ô màu đào */
-.day .todo{display:block;width:100%;text-align:left;grid-column:1/-1;background:#5e3d2fbf;border:1px solid #fffaf33d;color:#faf9f5;border-radius:20px;padding:12px 10px 10px;line-height:1.35;text-shadow:none}
-.day .todo .h{display:flex;justify-content:space-between;align-items:center;font:500 19px/1.2 var(--serif);margin:0 6px 6px}.day .todo svg{width:20px;height:20px;color:#ffc9ae}
+/* Trang Ngày: sự kiện và việc trong ngày cùng nền màu đào trong mờ */
+.day .todo{display:block;width:100%;text-align:left;grid-column:1/-1;background:#ffd9c5b8;border:1px solid #ffe9dd99;color:#24170f;border-radius:20px;padding:12px 10px 10px;line-height:1.35;text-shadow:none}
+.day .todo .h{display:flex;justify-content:space-between;align-items:center;font:500 19px/1.2 var(--serif);margin:0 6px 6px}.day .todo svg{width:20px;height:20px;color:#6e2a10}
 .day .todo .r{display:grid;grid-template-columns:10px 50px 1fr;gap:10px;align-items:baseline;padding:6px 10px;border-radius:12px}.day .todo .r+.r{margin-top:2px}
-.day .todo i{width:10px;height:10px;border-radius:50%;background:var(--c);filter:brightness(1.45)}.day .todo time{font-weight:600;font-variant-numeric:lining-nums tabular-nums}
-.day .todo span{overflow-wrap:anywhere}.day .todo small{display:block;font-size:14px;color:#f0e2d6}.day .todo .r.on{background:#f0a184e0;color:#1f1512;font-weight:600}.day .todo .on small{color:#1f1512;font-weight:400}.day .todo .on i{background:#1f1512;filter:none}.day .todo .r.past{color:#dccbbc}
-.day .todo .f{margin:4px 10px 0;font-size:14px;color:#f0e2d6}
+.day .todo i{width:10px;height:10px;border-radius:50%;background:var(--c)}.day .todo time{font-weight:600;font-variant-numeric:lining-nums tabular-nums}
+.day .todo span{overflow-wrap:anywhere}.day .todo small{display:block;font-size:14px;color:#3a2418}.day .todo .r.on{background:#d97757;color:#1f1512;font-weight:600}.day .todo .on small{color:#1f1512;font-weight:400}.day .todo .on i{background:#1f1512}.day .todo .r.past{color:#4a3226}
+.day .todo .f{margin:4px 10px 0;font-size:14px;color:#3a2418}
 .wdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.wdays button{padding:0}.wdays [aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:var(--onbtn)}
 #tdate{width:100%;text-align:left}.caps.two{grid-auto-columns:1fr}
 dialog{border:0;border-radius:22px;background:var(--bg);color:var(--ink);padding:20px 16px;width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px);overscroll-behavior:contain}
