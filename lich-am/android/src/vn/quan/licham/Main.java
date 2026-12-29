@@ -11,35 +11,41 @@ import android.webkit.*;
 import java.io.*;
 import java.util.*;
 
-/** Mở cuốn lịch nằm sẵn trong app. App không xin quyền mạng nên không gửi gì ra ngoài. */
+/** Mở cuốn lịch nằm sẵn trong app. Mạng chỉ dùng khi người dùng đã dán liên kết hộp thư để nối với Claude. */
 public class Main extends Activity {
   static final String HOST = "appassets.androidplatform.net";
   static final String NOTIFY = "android.permission.POST_NOTIFICATIONS";
   WebView web;
+  static volatile boolean dangMo; // app đang hiện: trang tự cập nhật, phần chạy ngầm nghỉ
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
     web = new WebView(this);
     web.setBackgroundColor(getResources().getColor(R.color.bg, getTheme()));
+    setUp(this, web);
+    web.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
+    web.addJavascriptInterface(new Bridge(), "LichAmApp");
+    setContentView(web);
+    web.loadUrl("https://" + HOST + "/index.html");
+  }
+
+  /** Dùng chung cho màn hình chính và phần chạy ngầm. */
+  static void setUp(final Context c, WebView web) {
     WebSettings s = web.getSettings();
     s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
     s.setCacheMode(WebSettings.LOAD_NO_CACHE); // luôn đọc giao diện của bản vừa cài
     s.setAllowFileAccess(false); s.setAllowContentAccess(false);
     s.setTextZoom(Math.min(s.getTextZoom(), 115)); // chữ hệ thống quá lớn sẽ làm vỡ ô lịch
-    web.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
-    web.addJavascriptInterface(new Bridge(), "LichAmApp");
     web.setWebViewClient(new WebViewClient() {
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
         if (!HOST.equals(r.getUrl().getHost())) return null;
         String p = r.getUrl().getPath().substring(1);
         String t = p.endsWith(".html") ? "text/html" : p.endsWith(".css") ? "text/css" : p.endsWith(".js") ? "text/javascript" : p.endsWith(".jpg") ? "image/jpeg" : p.endsWith(".woff2") ? "font/woff2" : "application/octet-stream";
-        try { return new WebResourceResponse(t, t.startsWith("text") ? "utf-8" : null, getAssets().open("www/" + p)); }
+        try { return new WebResourceResponse(t, t.startsWith("text") ? "utf-8" : null, c.getAssets().open("www/" + p)); }
         catch (IOException e) { return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", new HashMap<String, String>(), new ByteArrayInputStream(new byte[0])); }
       }
       @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return true; }
     });
-    setContentView(web);
-    web.loadUrl("https://" + HOST + "/index.html");
   }
 
   static final int LISTEN = 2;
@@ -67,6 +73,9 @@ public class Main extends Activity {
     @JavascriptInterface public void remind(String list, int hour) { Remind.save(getApplicationContext(), list, hour); }
     /** Lịch trình, list: [[lúc nhắc, lúc bắt đầu (ms), tên, mô tả], ...] */
     @JavascriptInterface public void hen(String list) { Remind.saveTimed(getApplicationContext(), list); }
+    /** Bật tắt việc tự cập nhật ngầm từ hộp thư nối với Claude. */
+    @JavascriptInterface public void nen(boolean on) { Nen.set(getApplicationContext(), on); }
+    @JavascriptInterface public void xong() { }
     @JavascriptInterface public boolean canNotify() { return Remind.enabled(Main.this); }
     @JavascriptInterface public void askNotify() { runOnUiThread(new Runnable() { public void run() { ask(); } }); }
     @JavascriptInterface public void test() { Remind.show(getApplicationContext(), Remind.CH, 1, "Lịch âm", "Thông báo đang hoạt động."); }
@@ -100,7 +109,7 @@ public class Main extends Activity {
       public void onReceiveValue(String v) { if (!"true".equals(v)) moveTaskToBack(true); }
     });
   }
-  @Override protected void onPause() { web.onPause(); super.onPause(); }
-  @Override protected void onResume() { super.onResume(); web.onResume(); if (heard != null) { js("nghe", heard); heard = null; } }
+  @Override protected void onPause() { dangMo = false; web.onPause(); super.onPause(); }
+  @Override protected void onResume() { super.onResume(); dangMo = true; web.onResume(); if (heard != null) { js("nghe", heard); heard = null; } }
   @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
 }

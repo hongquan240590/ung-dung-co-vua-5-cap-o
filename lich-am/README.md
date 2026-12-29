@@ -1,6 +1,6 @@
 # Lịch âm
 
-Lịch âm dương Việt Nam cho điện thoại, chạy không cần mạng.
+Lịch âm dương Việt Nam cho điện thoại, chạy không cần mạng (mạng chỉ dùng khi nối với Claude).
 
 - `index.html`: giao diện. `lunar.js`: thuật toán lịch (Hồ Ngọc Đức, UTC+7).
 - `photo.jpg`: ảnh nền dọc tỉ lệ 4:5, **không có trong kho** vì kho công khai. Tự đặt ảnh vào trước khi chạy.
@@ -13,8 +13,18 @@ Lịch âm dương Việt Nam cho điện thoại, chạy không cần mạng.
 
 ## Giọng nói (Android)
 
-`voice.js` hiểu câu nói (thử: `node test/voice.js`). `Main.java` mở hộp nhận giọng nói của máy. App không xin quyền micro hay mạng; việc nghe do ứng dụng nhận giọng nói của máy (thường là Google) thực hiện.
+`voice.js` hiểu câu nói (thử: `node test/voice.js`). `Main.java` mở hộp nhận giọng nói của máy. App không xin quyền micro; việc nghe do ứng dụng nhận giọng nói của máy (thường là Google) thực hiện.
 
 ## Lịch trình
 
 Việc một lần hoặc hằng tuần, theo giờ và theo người; lưu trong máy (`lich-am-lich-trinh`). Trang web tính sẵn giờ nhắc của 180 ngày tới, `Remind.java` đặt báo thức đúng phút cho lần kế tiếp. Mở app thì danh sách được tính lại.
+
+## Kết nối Claude (từ 2.1)
+
+Người dùng nhắn cho Claude, Claude ghi vào hộp thư `hop-thu/` (Netlify Functions + Blobs), app lấy về và đặt lời nhắc.
+
+- `/mcp/<mã>`: cổng MCP, thêm vào Claude dưới dạng kết nối riêng, không cần đăng nhập. `/lich`: cổng cho app, mã gửi trong `Authorization`.
+- Mã nằm ở biến môi trường `LICH_KEY` trên Netlify. **Không đưa mã hay liên kết lên kho này.** Lộ mã thì đổi biến, đưa lại lên mạng, rồi dán liên kết mới ở hai nơi.
+- Mỗi mục có `id` và lúc sửa `t`; bản sửa sau thắng, xóa thì để lại dấu. App giữ bản đối chiếu ở `lich-am-noi`.
+- `Nen.java` chạy ngầm khoảng 30 phút một lần, mở `index.html?nen` để dùng chung mã đồng bộ.
+- Thử: `cd hop-thu && npm install && ./chuan-bi.sh && npm test`. Đưa lên: `./chuan-bi.sh <thư mục>` rồi triển khai thư mục đó.
