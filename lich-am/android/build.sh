@@ -13,6 +13,8 @@ if [ -n "${THU:-}" ]; then
   SRC=$O/src; mkdir -p $SRC/vn/lichnha/app; cp src/vn/quan/licham/*.java $SRC/vn/lichnha/app/; sed -i 's/vn\.quan\.licham/vn.lichnha.app/g' $SRC/vn/lichnha/app/*.java
   MF=$O/AndroidManifest.xml; sed -E 's/vn\.quan\.licham/vn.lichnha.app/; s/(versionName="[0-9.]+)"/\1-thu"/' AndroidManifest.xml > $MF
 fi
+# CHUNG=1: bản cài không mang ảnh riêng, để được trên mạng; máy đã có ảnh riêng thì giữ ảnh cũ
+[ -z "${CHUNG:-}" ] || ANH=../thu/nen.jpg
 [ -f $ANH ] || { echo 'Thiếu lich-am/photo.jpg (ảnh nền, không đưa lên GitHub vì kho công khai)'; exit 1; }
 python3 - $TRANG $O <<'PY'
 import re, sys
@@ -20,7 +22,7 @@ s = open(sys.argv[1]).read()
 s, n = re.subn(r'<link rel="stylesheet" href="https://fonts[^>]+>', '<link rel="stylesheet" href="fonts.css">', s); assert n == 1
 open(sys.argv[2] + '/assets/www/index.html', 'w').write(s)
 PY
-F=../../android/fonts; cp $F/fonts.css ../lunar.js ../voice.js $O/assets/www/; cp $ANH $O/assets/www/photo.jpg; cp $F/*.woff2 $F/OFL-*.txt $O/assets/www/fonts/
+F=../../android/fonts; cp $F/fonts.css ../lunar.js ../voice.js $O/assets/www/; cp $ANH $O/assets/www/photo.jpg; [ $ANH = ../photo.jpg ] || touch $O/assets/www/chung; cp $F/*.woff2 $F/OFL-*.txt $O/assets/www/fonts/
 aapt package -f -m -J $O/gen -M $MF "${RES[@]}" -A $O/assets -I "$JAR" -F $O/a.apk
 javac -nowarn --release 8 -Xlint:-options -cp "$JAR" -d $O/cls $(find $SRC $O/gen -name '*.java')
 dalvik-exchange --dex --min-sdk-version=23 --output=$O/classes.dex $O/cls

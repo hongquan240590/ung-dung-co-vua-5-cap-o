@@ -12,7 +12,7 @@ import android.webkit.*;
 import java.io.*;
 import java.util.*;
 
-/** Mở cuốn lịch nằm sẵn trong app. Mạng chỉ dùng khi người dùng đã dán liên kết hộp thư để nối với Claude. */
+/** Mở cuốn lịch nằm sẵn trong app. Mạng chỉ dùng để hỏi bản mới, và khi người dùng đã dán liên kết hộp thư để nối với Claude. */
 public class Main extends Activity {
   static final String HOST = "appassets.androidplatform.net";
   static final String NOTIFY = "android.permission.POST_NOTIFICATIONS";
@@ -21,13 +21,36 @@ public class Main extends Activity {
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
+    CapNhat.khoiDong(this); CapNhat.giuAnh(this);
     web = new WebView(this);
     web.setBackgroundColor(getResources().getColor(R.color.bg, getTheme()));
     setUp(this, web);
     web.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
     web.addJavascriptInterface(new Bridge(), "LichAmApp");
     setContentView(web);
+    moTrang();
+  }
+
+  final Handler tay = new Handler(Looper.getMainLooper());
+  /** Bản vừa tải mà 12 giây chưa báo chạy được thì quay về bản trước. */
+  final Runnable canh = new Runnable() { public void run() { if (CapNhat.dangCho(Main.this)) { CapNhat.quayVe(Main.this); moTrang(); } } };
+  void moTrang() {
     web.loadUrl("https://" + HOST + "/index.html");
+    tay.removeCallbacks(canh); if (CapNhat.dangCho(this)) tay.postDelayed(canh, 12000);
+  }
+  volatile boolean dangTai;
+  /** nhan: tải và chuyển sang bản mới; không thì chỉ hỏi xem có bản mới. */
+  void capNhat(final boolean nhan) {
+    if (dangTai) return; dangTai = true;
+    new Thread(new Runnable() { public void run() {
+      String r = "{\"k\":\"loi\"}";
+      try {
+        if (!nhan) r = CapNhat.kiem(getApplicationContext()).toString();
+        else if (CapNhat.nhan(getApplicationContext())) { r = null; runOnUiThread(new Runnable() { public void run() { if (!isDestroyed()) moTrang(); } }); }
+        else r = "{\"k\":\"moi\"}";
+      } catch (Exception x) { android.util.Log.w("LichAm", "Chưa cập nhật được", x); }
+      dangTai = false; if (r != null) js("coBanMoi", r);
+    } }).start();
   }
 
   /** Dùng chung cho màn hình chính và phần chạy ngầm. */
@@ -43,7 +66,7 @@ public class Main extends Activity {
         String p = r.getUrl().getPath().substring(1);
         if (p.equals("anh-moi")) return anhMoi(c, "jpg".equals(r.getUrl().getQuery() == null ? "" : r.getUrl().getQuery().replaceAll(".*&", "")));
         String t = p.endsWith(".html") ? "text/html" : p.endsWith(".css") ? "text/css" : p.endsWith(".js") ? "text/javascript" : p.endsWith(".jpg") ? "image/jpeg" : p.endsWith(".woff2") ? "font/woff2" : "application/octet-stream";
-        try { return new WebResourceResponse(t, t.startsWith("text") ? "utf-8" : null, c.getAssets().open("www/" + p)); }
+        try { return new WebResourceResponse(t, t.startsWith("text") ? "utf-8" : null, CapNhat.mo(c, p)); }
         catch (IOException e) { return khong(); }
       }
       @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return true; }
@@ -108,6 +131,13 @@ public class Main extends Activity {
     /** Bật tắt việc tự cập nhật ngầm từ hộp thư nối với Claude. */
     @JavascriptInterface public void nen(boolean on) { Nen.set(getApplicationContext(), on); }
     @JavascriptInterface public void xong() { }
+    @JavascriptInterface public void capNhat(boolean nhan) { Main.this.capNhat(nhan); }
+    /** Trang đã chạy hết, bản đang dùng là bản tốt. */
+    @JavascriptInterface public void daChay() { CapNhat.daChay(getApplicationContext()); }
+    /** Mở trình duyệt để tải tệp cài, chỉ từ trang cập nhật. */
+    @JavascriptInterface public void taiApk(String ten) {
+      try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(CapNhat.GOC + CapNhat.ten(ten)))); } catch (IOException | ActivityNotFoundException x) { js("coBanMoi", "{\"k\":\"loi\"}"); }
+    }
     @JavascriptInterface public boolean canNotify() { return Remind.enabled(Main.this); }
     @JavascriptInterface public void askNotify() { runOnUiThread(new Runnable() { public void run() { ask(); } }); }
     @JavascriptInterface public void test() { Remind.show(getApplicationContext(), Remind.CH, 1, Remind.w(Main.this, "ten", "Lịch âm"), Remind.w(Main.this, "thu", "Thông báo đang hoạt động.")); }
@@ -143,5 +173,5 @@ public class Main extends Activity {
   }
   @Override protected void onPause() { dangMo = false; web.onPause(); super.onPause(); }
   @Override protected void onResume() { super.onResume(); dangMo = true; web.onResume(); if (heard != null) { js("nghe", heard); heard = null; } if (coAnh) { coAnh = false; js("coAnh", ""); } }
-  @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
+  @Override protected void onDestroy() { tay.removeCallbacks(canh); web.destroy(); super.onDestroy(); }
 }

@@ -39,4 +39,10 @@ Người dùng nhắn cho Claude, Claude ghi vào hộp thư `hop-thu/` (Netlify
 
 ## Bản dùng thử (Lịch Nhà)
 
-`THU=1 android/build.sh` làm ra `android/out-thu/lich-nha.apk` từ cùng mã nguồn: mã gói `vn.lichnha.app` nên cài song song với bản chính, ảnh nền vẽ bằng `thu/nen.py`, không tên riêng, không có mục kết nối và trang bị chặn gọi ra mạng. Các chỗ khác biệt nằm trong `thu/trang.py`; đổi câu chữ ở `index.html` mà lệch thì lệnh đóng gói báo lỗi chứ không bỏ qua.
+`THU=1 android/build.sh` làm ra `android/out-thu/lich-nha.apk` từ cùng mã nguồn: mã gói `vn.lichnha.app` nên cài song song với bản chính, ảnh nền vẽ bằng `thu/nen.py`, không tên riêng, không có mục kết nối và trang bị chặn gọi ra mạng (phần Android chỉ lên mạng để hỏi và tải bản mới). Các chỗ khác biệt nằm trong `thu/trang.py`; đổi câu chữ ở `index.html` mà lệch thì lệnh đóng gói báo lỗi chứ không bỏ qua.
+
+## Cập nhật không cần cài lại (từ 2.3)
+
+`CapNhat.java` hỏi `cap-nhat/[mã gói].tin` trên trang của hộp thư, kiểm chữ ký bằng chính chứng thư của app, tải giao diện mới rồi mở lại trang. Trang không báo `daChay()` thì tự quay về bản trước.
+
+Ra bản mới: tăng `versionCode` và `VER`, chạy `android/build.sh`, `THU=1 android/build.sh`, `python3 android/phat-hanh.py "ghi chú" "note"`, rồi đưa `hop-thu` lên Netlify (`hop-thu/chuan-bi.sh [thư mục]`). Nếu giao diện mới cần phần Android mới thì tăng thêm `CapNhat.LOI`, đóng gói bản chính bằng `CHUNG=1` (không mang ảnh riêng) và thêm `--apk`.

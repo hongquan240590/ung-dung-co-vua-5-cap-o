@@ -151,6 +151,7 @@ dialog #toast{bottom:auto;top:20px}
 #upbox:not([hidden]){display:grid;gap:14px;margin-top:8px}#uplist{gap:0;padding-block:4px}#uplist section+section{border-top:1px solid var(--line)}#uplist section{padding:12px 0 6px}#uplist h3{font-size:calc(16px*var(--z));color:var(--hot)}#uplist h3 small{font:400 calc(14px*var(--z))/1.3 var(--sans);color:var(--mute)}
 #uplist button{width:100%;border:0;background:none;color:inherit;text-align:left;display:grid;grid-template-columns:10px minmax(48px,max-content) minmax(0,1fr);gap:12px;align-items:baseline;padding:9px 0;line-height:1.35}#uplist i{width:10px;height:10px;border-radius:50%;background:var(--c)}#uplist time{font-weight:600;font-variant-numeric:lining-nums tabular-nums}#uplist span{overflow-wrap:anywhere}#uplist span small{display:block;font:400 calc(14px*var(--z))/1.35 var(--sans);color:var(--mute)}
 #nbox:not([hidden]){display:contents}
+.moi::after{content:'';position:absolute;top:-1px;right:-1px;width:13px;height:13px;border-radius:50%;background:#ffb08f;border:2px solid #33271f}#gear{position:relative}#clist small.co{color:var(--hot);font-weight:600}
 /* Cài đặt: mở kín màn hình, danh mục rồi tới từng trang */
 #cdlg{width:100%;max-width:100%;height:100%;max-height:100%;border-radius:0;margin:0;padding:0;overflow-y:auto}#cdlg[open]{animation:mo .24s cubic-bezier(.22,.8,.26,1)}@keyframes mo{from{transform:translateX(60px);opacity:0}}
 .chd{position:sticky;top:0;z-index:4;background:var(--bg);display:flex;align-items:center;gap:12px;padding:8px 16px;border-bottom:1px solid var(--line)}
@@ -263,6 +264,7 @@ input[type=range]{min-height:44px;padding:0;border:0;background:none;accent-colo
   <section data-p="bk" hidden><p class="note" id="bnote"></p><div class="row"><button id="bk">Sao lưu</button><button id="rs">Khôi phục</button></div>
     <p class="note">Bản sao lưu gồm Ngày của tôi và Lịch trình, không gồm cài đặt và ảnh nền.</p></section>
   <section data-p="about" hidden><div class="card" style="gap:4px"><p style="font:500 calc(22px*var(--z))/1.3 var(--serif)">Lịch âm</p><p id="aver"></p><p class="note">Lịch âm tính cho các năm 1901 đến 2100, giờ Việt Nam.</p></div>
+    <div class="card" id="ubox" style="gap:10px" hidden><p id="ust" aria-live="polite"></p><p class="note" id="ughi" hidden></p><button id="ubtn"></button></div>
     <h3>Hướng dẫn nhanh</h3><ul class="card hd" style="gap:0;padding-block:6px"><li>Vuốt ngang để đổi ngày, đổi tháng hoặc chuyển tab.</li><li>Ấn vào ô ngày lớn để chọn một ngày bất kỳ.</li><li>Giỗ, sinh nhật ghi ở tab Sự kiện, tự tính lại mỗi năm.</li><li>Việc theo giờ ghi ở tab Lịch trình, một lần hoặc hằng tuần.</li><li>Ấn vào một việc lặp lại để sửa hoặc cho nghỉ riêng một buổi.</li></ul></section>
 </div></dialog>
 <dialog id="fdlg"><form id="fform"><h2 id="ft" tabindex="-1" autofocus></h2><label id="fl">Tên<input id="fn" maxlength="20" autocomplete="off"></label>
@@ -306,7 +308,7 @@ input[type=range]{min-height:44px;padding:0;border:0;background:none;accent-colo
 <script src="voice.js"></script>
 <script>
 {
-const VER='2.2.2',$=i=>document.getElementById(i),L=Lunar,root=document.documentElement;
+const VER='2.3',$=i=>document.getElementById(i),L=Lunar,root=document.documentElement;
 // Cài đặt
 const CK='lich-am-cai-dat',TABS=['ngay','thang','lich','doi','sukien'],LEADS=[-1,0,10,15,30,60,120,1440],SIZES=[.9,1,1.15,1.3];
 let cfg={};try{cfg=JSON.parse(localStorage.getItem(CK)||'{}')||{}}catch{}
@@ -1013,8 +1015,8 @@ function clist(){
     notif:!app?.remind?_('Chỉ có trên bản Android','Android app only'):!app.canNotify()?_('Đang tắt trên máy','Off on this phone'):!rc.mine&&!rc.moon&&!cfg.hen?_('Đang tắt','Off'):rc.mine||rc.moon?_(`${rc.h} giờ, trước ${(rc.mine?D:[1]).join(', ')} ngày`,`${rc.h}:00, ${(rc.mine?D:[1]).join(', ')} ${rc.mine&&(D.length>1||D[0]>1)?'days':'day'} before`):_('Chỉ nhắc Lịch trình','Schedule only'),
     look:[{auto:_('Màu theo máy','System color'),light:_('Sáng','Light'),dark:_('Tối','Dark')}[cfg.theme],{.9:_('chữ nhỏ','small text'),1:_('chữ vừa','medium text'),1.15:_('chữ lớn','large text'),1.3:_('chữ rất lớn','largest text')}[cfg.size]].join(', '),
     cal:_(`Tuần từ ${cfg.sun?'chủ nhật':'thứ hai'}, mở vào ${TN()[cfg.tab]}`,`Week from ${cfg.sun?'Sunday':'Monday'}, opens on ${TN()[cfg.tab]}`),folk:ppl().map(pn).join(', '),
-    noi:!app?.nen?_('Chỉ có trên bản Android','Android app only'):noi?_('Đã kết nối','Connected'):_('Chưa kết nối','Not connected'),bk:_('Giữ một bản ở nơi khác','Keep a copy elsewhere'),about:_('Phiên bản ','Version ')+VER};
-  $('clist').innerHTML=PS.map(k=>`<li><button data-p="${k}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg></i><span><b>${PT()[k]}</b><small>${esc(v[k])}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>`).join('');
+    noi:!app?.nen?_('Chỉ có trên bản Android','Android app only'):noi?_('Đã kết nối','Connected'):_('Chưa kết nối','Not connected'),bk:_('Giữ một bản ở nơi khác','Keep a copy elsewhere'),about:cn.k==='co'||cn.k==='cai'?_('Có bản mới ','New version ')+cn.ver:_('Phiên bản ','Version ')+VER};
+  $('clist').innerHTML=PS.map(k=>`<li><button data-p="${k}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg></i><span><b>${PT()[k]}</b><small${k==='about'&&(cn.k==='co'||cn.k==='cai')?' class="co"':''}>${esc(v[k])}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>`).join('');
 }
 const press=(id,v)=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(v)));
 function cshow(){
@@ -1024,9 +1026,25 @@ function cshow(){
   $('rjob').checked=cfg.hen;$('rlead').value=cfg.lead;$('athumb').src=anh||'photo.jpg';$('agoc').hidden=!anh;$('aver').textContent=_('Phiên bản ','Version ')+VER;
   $('gfolk').innerHTML=ppl().map(p=>{const n=jobs.filter(t=>t.who===p).length;return `<div class="ng" style="${col(p)}"><i></i><p>${esc(pn(p))}<small>${_(`${n} việc`,pl(n,'task'))}</small></p><button data-p="${esc(p)}" aria-label="${_('Sửa','Edit')} ${esc(pn(p))}">${_('Sửa','Edit')}</button></div>`}).join('');
 }
+// Cập nhật giao diện: phần Android hỏi mạng, kiểm chữ ký rồi tải; trang chỉ hỏi và hiện kết quả
+const UK='lich-am-cap-nhat',VS=VER.split(' ')[0];let cn={},cnRo=false,cnT;
+function ushow(){
+  const co=cn.k==='co',cai=cn.k==='cai',g=(cn.ghi||{})[cfg.lang]||'';$('gear').classList.toggle('moi',co||cai);$('gear').setAttribute('aria-label',co||cai?_('Cài đặt, có bản mới','Settings, new version available'):_('Cài đặt','Settings'));
+  $('ubox').hidden=!app?.capNhat;$('ust').textContent=cn.k==='cho'?_('Đang kiểm tra…','Checking…'):cn.k==='tai'?_('Đang tải bản mới…','Downloading…'):cn.k==='loi'?_('Chưa kiểm tra được. Xem lại mạng rồi thử lại.','Could not check. Check your connection and try again.'):co?_(`Có bản mới ${cn.ver}`,`Version ${cn.ver} is available`):cai?_(`Có bản mới ${cn.ver}. Bản này phải cài lại, lịch vẫn giữ nguyên.`,`Version ${cn.ver} is available. It must be installed; your calendar is kept.`):cn.k==='moi'?_('Đang dùng bản mới nhất.','You have the latest version.'):_('Bản mới tải về dùng ngay, lịch giữ nguyên.','Updates apply right away and keep your calendar.');
+  $('ughi').textContent=g;$('ughi').hidden=!g||!(co||cai);const b=$('ubtn');b.className=co||cai?'main':'';b.disabled=cn.k==='cho'||cn.k==='tai';b.textContent=co?_('Cập nhật','Update'):cai?_('Tải tệp cài','Download installer'):_('Kiểm tra cập nhật','Check for updates');
+}
+const cnHoi=(k,nhan)=>{clearTimeout(cnT);cn={...cn,k};ushow();app.capNhat(nhan);cnT=setTimeout(()=>window.coBanMoi({k:'loi'}),60000)};
+window.coBanMoi=r=>{clearTimeout(cnT);if(r.k==='loi'){if(cn.k==='tai')try{localStorage.removeItem(UK)}catch{}if(!cnRo&&cn.k!=='tai'){cn={};ushow();return}}else try{localStorage.setItem(UK,JSON.stringify({l:Date.now()}))}catch{}
+  cn=r;ushow();if($('cdlg').open&&!cpage)clist()};
+$('ubtn').onclick=()=>{cnRo=true;if(cn.k==='cai'){app.taiApk(cn.apk);return}if(cn.k!=='co'){cnHoi('cho',false);return}flush();try{localStorage.setItem(UK,JSON.stringify({cho:cn.ver}))}catch{}cnHoi('tai',true)};
+function cnMo(){ // lúc mở app: báo kết quả lần cập nhật vừa rồi, rồi mỗi ngày tự hỏi một lần
+  if(!app?.capNhat)return;let o={};try{o=JSON.parse(localStorage.getItem(UK)||'{}')||{};if(o.cho)localStorage.removeItem(UK)}catch{}
+  if(o.cho)toast(o.cho===VS?_('Đã cập nhật lên ','Updated to ')+VS:_(`Chưa lên được bản ${o.cho}, vẫn dùng bản ${VS}`,`Could not switch to ${o.cho}, still on ${VS}`));
+  if(!(Date.now()-o.l<72e6&&Date.now()>=o.l))app.capNhat(false);
+}
 function cgo(k,back){ // k rỗng: danh mục
   const d=$('cdlg');if(!back&&k)cy0=d.scrollTop;cpage=k;$('ch').textContent=k?PT()[k]:_('Cài đặt','Settings');$('clist').hidden=!!k;
-  d.querySelectorAll('section').forEach(s=>s.hidden=s.dataset.p!==k);k?cshow():clist();nshow();
+  d.querySelectorAll('section').forEach(s=>s.hidden=s.dataset.p!==k);k?cshow():clist();nshow();ushow();
   const e=k?d.querySelector(`section[data-p=${k}]`):$('clist');if(!still.matches&&d.open)e.animate([{transform:`translateX(${back?-32:32}px)`,opacity:0},{transform:'none',opacity:1}],{duration:220,easing:ease});
   d.scrollTop=k?0:cy0;
 }
@@ -1042,7 +1060,7 @@ $('rjob').onchange=()=>{cfg.hen=$('rjob').checked;csave();hen();if(cfg.hen&&app&
 $('rmine').addEventListener('change',()=>$('rdbox').hidden=!$('rmine').checked);
 function setLang(l){
   cfg.lang=l;en=l==='en';words();$('ch').textContent=PT()[cpage]||_('Cài đặt','Settings');
-  hours();setMode(mode,cj??sel);conv();draw();nshow();if(app?.remind){remind();hen()}
+  hours();setMode(mode,cj??sel);conv();draw();nshow();ushow();if(app?.remind){remind();hen()}
 }
 // Người trong nhà: đổi tên, đổi màu, xóa. Trước khi đổi thì ghi cố định màu của mọi người để không ai bị đổi theo
 let fp='',fc=0,fsure=false;
@@ -1111,6 +1129,7 @@ const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({sel,view,draft:$('dlg').open?{k:editing,n:$('en').value,t:et,d:W.ed.value,m:W.em.value}:null}));
 const start=d=>{if(d?.view){sel=clamp(d.sel);if(d.view==='doi')setMode(mode);view=d.view}draw();if(d?.draft){edit(d.draft.k);$('en').value=d.draft.n;setT(d.draft.t,d.draft.d,d.draft.m)}};
 view=cfg.tab;setMode('L');draw();if(app)hen();hot?.ready?.(start);
+app?.daChay?.();if(location.search!=='?nen')cnMo();
 if(app?.nen){const p=sync();if(location.search==='?nen')p.finally(()=>app.xong())}
 }
 </script>
