@@ -46,3 +46,9 @@ Người dùng nhắn cho Claude, Claude ghi vào hộp thư `hop-thu/` (Netlify
 `CapNhat.java` hỏi `cap-nhat/[mã gói].tin` trên trang của hộp thư, kiểm chữ ký bằng chính chứng thư của app, tải giao diện mới rồi mở lại trang. Trang không báo `daChay()` thì tự quay về bản trước.
 
 Ra bản mới: tăng `versionCode` và `VER`, chạy `android/build.sh`, `THU=1 android/build.sh`, `python3 android/phat-hanh.py "ghi chú" "note"`, rồi đưa `hop-thu` lên Netlify (`hop-thu/chuan-bi.sh [thư mục]`). Nếu giao diện mới cần phần Android mới thì tăng thêm `CapNhat.LOI`, đóng gói bản chính bằng `CHUNG=1` (không mang ảnh riêng) và thêm `--apk`.
+
+## Bản máy tính Windows (`may-tinh/`)
+
+Electron mở đúng trang của bản Android, dưới cùng địa chỉ `appassets.androidplatform.net` nên hộp thư nhận luôn. `preload.js` là cầu nối giống `LichAmApp`, `nhac.js` cùng quy tắc với `Remind.java`, `capnhat.js` cùng cách với `CapNhat.java` và dùng chung tệp cập nhật của bản chính. Đóng cửa sổ thì thu xuống khay để còn nhắc lịch.
+
+Đóng gói: xem đầu tệp `may-tinh/dong-goi.sh`. Thử: `node may-tinh/test/thu.js`; hộp thư tại chỗ: `node hop-thu/test/may-chu.mjs`. Bộ cài mang ảnh riêng nên không đưa lên mạng.
