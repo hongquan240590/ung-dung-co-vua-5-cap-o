@@ -1,0 +1,14 @@
+{
+  "name": "hop-thu-lich",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node -e \"0\"",
+    "test": "node test/thu.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@netlify/blobs": "^11.1.15",
+    "zod": "^4.6.7"
+  }
+}
