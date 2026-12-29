@@ -7,7 +7,6 @@ H = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(H, '../hop-thu/
 vi, en = sys.argv[1:3]; apk = '--apk' in sys.argv
 so = int(re.search(r'versionCode="(\d+)"', open(f'{H}/AndroidManifest.xml').read())[1])
 loi = int(re.search(r'LOI = (\d+)', open(f'{H}/src/vn/quan/licham/CapNhat.java').read())[1])
-may = int(re.search(r'LOI = (\d+)', open(f'{H}/../may-tinh/capnhat.js').read())[1])  # bản máy tính dùng chung tệp của bản chính
 shutil.rmtree(R, ignore_errors=True); os.makedirs(R)
 with tempfile.TemporaryDirectory() as t:
     pem = f'{t}/k.pem'
@@ -17,7 +16,7 @@ with tempfile.TemporaryDirectory() as t:
         ver = re.search(r"VER='([\d.]+)", f['index.html'])[1]; goi = json.dumps(f, ensure_ascii=False).encode()
         assert not re.search(r'/mcp/[0-9a-f]{20}', goi.decode()), 'lộ liên kết hộp thư'
         tep = f'{app}-{so}.goi'; open(f'{R}/{tep}', 'wb').write(goi)
-        tin = dict(app=app, so=so, loi=loi, may=may, ver=ver, ghi=dict(vi=vi, en=en), tep=tep, bam=hashlib.sha256(goi).hexdigest())
+        tin = dict(app=app, so=so, loi=loi, ver=ver, ghi=dict(vi=vi, en=en), tep=tep, bam=hashlib.sha256(goi).hexdigest())
         if apk:
             assert 'assets/www/chung' in z.namelist(), f'{goc} còn ảnh riêng, đóng gói lại bằng CHUNG=1'
             tin['apk'] = f'{app}-{so}.apk'; shutil.copy(f'{H}/{goc}', f"{R}/{tin['apk']}")

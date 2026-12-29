@@ -148,8 +148,6 @@ dialog #toast{bottom:auto;top:20px}
 .hero,.small .hero{position:fixed;inset:0 auto 66px 0;width:var(--w);height:auto;min-height:0;padding:16px 20px 28px}.small .day{display:grid}
 .day b{font-size:clamp(60px,8.4vw,130px)}.day>div{padding:10px 12px}
 .sheet{margin:0 0 0 var(--w);border-radius:0;min-height:100vh;padding:26px max(24px,4vw) 40px}.sheet>section{max-width:640px}}
-@media(hover:hover) and (pointer:fine){*{scrollbar-width:thin;scrollbar-color:#a08c7f #0000}}
-@media(min-width:1200px){body{--w:min(42vw,760px)}.sheet>section{max-width:760px;margin-inline:auto}}
 #upbox:not([hidden]){display:grid;gap:14px;margin-top:8px}#uplist{gap:0;padding-block:4px}#uplist section+section{border-top:1px solid var(--line)}#uplist section{padding:12px 0 6px}#uplist h3{font-size:calc(16px*var(--z));color:var(--hot)}#uplist h3 small{font:400 calc(14px*var(--z))/1.3 var(--sans);color:var(--mute)}
 #uplist button{width:100%;border:0;background:none;color:inherit;text-align:left;display:grid;grid-template-columns:10px minmax(48px,max-content) minmax(0,1fr);gap:12px;align-items:baseline;padding:9px 0;line-height:1.35}#uplist i{width:10px;height:10px;border-radius:50%;background:var(--c)}#uplist time{font-weight:600;font-variant-numeric:lining-nums tabular-nums}#uplist span{overflow-wrap:anywhere}#uplist span small{display:block;font:400 calc(14px*var(--z))/1.35 var(--sans);color:var(--mute)}
 #nbox:not([hidden]){display:contents}
@@ -310,7 +308,7 @@ input[type=range]{min-height:44px;padding:0;border:0;background:none;accent-colo
 <script src="voice.js"></script>
 <script>
 {
-const VER='2.3.1',$=i=>document.getElementById(i),L=Lunar,root=document.documentElement;
+const VER='2.3',$=i=>document.getElementById(i),L=Lunar,root=document.documentElement;
 // Cài đặt
 const CK='lich-am-cai-dat',TABS=['ngay','thang','lich','doi','sukien'],LEADS=[-1,0,10,15,30,60,120,1440],SIZES=[.9,1,1.15,1.3];
 let cfg={};try{cfg=JSON.parse(localStorage.getItem(CK)||'{}')||{}}catch{}
@@ -982,13 +980,13 @@ function nshow(){
   $('nst').textContent=!noi?_('Nhắn cho Claude là việc tự vào Lịch trình hoặc Sự kiện. Cần dán liên kết hộp thư một lần.','Message Claude and it adds things to Schedule or Events. You paste the mailbox link once.'):nloi||_(`Đã kết nối${h?`, cập nhật lúc ${h}`:''}. Ngoài lúc mở ứng dụng, máy tự cập nhật khoảng 30 phút một lần khi có mạng.`,`Connected${h?`, updated at ${h}`:''}. Besides when you open the app, it updates about every 30 minutes when online.`);
   $('non').textContent=noi?_('Cập nhật ngay','Update now'):_('Dán liên kết','Paste link');$('noff').hidden=!noi;
 }
-const bnote=()=>$('bnote').textContent=noi?_('Lịch lưu trên máy này và trong hộp thư nối với Claude. Vẫn nên ấn Sao lưu trước khi đổi máy hoặc gỡ ứng dụng.','Your calendar is on this device and in the mailbox connected to Claude. Still back up before you change devices or remove the app.'):_('Ngày của tôi và Lịch trình chỉ lưu trên máy này. Trước khi đổi máy hoặc gỡ ứng dụng, ấn Sao lưu rồi giữ đoạn chữ đó ở nơi khác.','My dates and Schedule are only on this device. Before you change devices or remove the app, tap Back up and keep that text somewhere else.');
+const bnote=()=>$('bnote').textContent=noi?_('Lịch lưu trên máy này và trong hộp thư nối với Claude. Vẫn nên ấn Sao lưu trước khi đổi điện thoại hoặc gỡ ứng dụng.','Your calendar is on this phone and in the mailbox connected to Claude. Still back up before you change phones or remove the app.'):_('Ngày của tôi và Lịch trình chỉ lưu trên máy này. Trước khi đổi điện thoại hoặc gỡ ứng dụng, ấn Sao lưu rồi giữ đoạn chữ đó ở nơi khác.','My dates and Schedule are only on this phone. Before you change phones or remove the app, tap Back up and keep that text somewhere else.');
 let nsure=false;
 if(app?.nen){$('nbox').hidden=false;$('nweb').hidden=true;
   $('non').onclick=async()=>{if(!noi){backup('noi');return}$('non').disabled=true;await sync();$('non').disabled=false;toast(nloi?_('Chưa cập nhật được','Could not update'):_('Đã cập nhật','Updated'))};
   $('noff').onclick=()=>{if(!nsure){nsure=true;$('noff').textContent=_('Ấn lần nữa để ngắt','Tap again to disconnect');setTimeout(()=>{nsure=false;$('noff').textContent=_('Ngắt kết nối','Disconnect')},4000);return}noi=null;nloi='';keep();app.nen(false);nshow();toast(_('Đã ngắt. Lịch trên máy vẫn giữ nguyên.','Disconnected. The calendar on this phone is unchanged.'))};
   for(const i of ['dlg','tdlg','fdlg'])$(i).addEventListener('close',()=>setTimeout(sync,350));
-  app.nen(!!noi);if(app.may)window.dongBo=sync;else setInterval(()=>document.hidden||sync(),60000)}
+  app.nen(!!noi);setInterval(()=>document.hidden||sync(),60000)}
 
 
 // ===== Cài đặt =====
@@ -1033,7 +1031,7 @@ const UK='lich-am-cap-nhat',VS=VER.split(' ')[0];let cn={},cnRo=false,cnT;
 function ushow(){
   const co=cn.k==='co',cai=cn.k==='cai',g=(cn.ghi||{})[cfg.lang]||'';$('gear').classList.toggle('moi',co||cai);$('gear').setAttribute('aria-label',co||cai?_('Cài đặt, có bản mới','Settings, new version available'):_('Cài đặt','Settings'));
   $('ubox').hidden=!app?.capNhat;$('ust').textContent=cn.k==='cho'?_('Đang kiểm tra…','Checking…'):cn.k==='tai'?_('Đang tải bản mới…','Downloading…'):cn.k==='loi'?_('Chưa kiểm tra được. Xem lại mạng rồi thử lại.','Could not check. Check your connection and try again.'):co?_(`Có bản mới ${cn.ver}`,`Version ${cn.ver} is available`):cai?_(`Có bản mới ${cn.ver}. Bản này phải cài lại, lịch vẫn giữ nguyên.`,`Version ${cn.ver} is available. It must be installed; your calendar is kept.`):cn.k==='moi'?_('Đang dùng bản mới nhất.','You have the latest version.'):_('Bản mới tải về dùng ngay, lịch giữ nguyên.','Updates apply right away and keep your calendar.');
-  $('ughi').textContent=g;$('ughi').hidden=!g||!(co||cai);const b=$('ubtn');b.className=co||cai?'main':'';b.hidden=cai&&!cn.apk;b.disabled=cn.k==='cho'||cn.k==='tai';b.textContent=co?_('Cập nhật','Update'):cai?_('Tải tệp cài','Download installer'):_('Kiểm tra cập nhật','Check for updates');
+  $('ughi').textContent=g;$('ughi').hidden=!g||!(co||cai);const b=$('ubtn');b.className=co||cai?'main':'';b.disabled=cn.k==='cho'||cn.k==='tai';b.textContent=co?_('Cập nhật','Update'):cai?_('Tải tệp cài','Download installer'):_('Kiểm tra cập nhật','Check for updates');
 }
 const cnHoi=(k,nhan)=>{clearTimeout(cnT);cn={...cn,k};ushow();app.capNhat(nhan);cnT=setTimeout(()=>window.coBanMoi({k:'loi'}),60000)};
 window.coBanMoi=r=>{clearTimeout(cnT);if(r.k==='loi'){if(cn.k==='tai')try{localStorage.removeItem(UK)}catch{}if(!cnRo&&cn.k!=='tai'){cn={};ushow();return}}else try{localStorage.setItem(UK,JSON.stringify({l:Date.now()}))}catch{}
