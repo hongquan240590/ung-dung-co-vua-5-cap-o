@@ -42,7 +42,8 @@ h2:focus{outline:none!important}
 .day p{font-size:16px;line-height:1.35}
 .day b{display:block;font:500 clamp(76px,calc(var(--w)*.235),124px)/.95 var(--serif);letter-spacing:-.03em;font-variant-numeric:lining-nums}
 .day .am{color:#ffc9ae}
-.day .evt{grid-column:1/-1;display:flex;gap:10px;align-items:center;padding:9px 14px;font-weight:600;line-height:1.35}.evt svg{width:20px;height:20px;flex:none;fill:none;stroke:#ffc9ae;stroke-width:2;stroke-linejoin:round}.evt small{font:400 14px/1.3 var(--sans)}
+.day .evt{grid-column:1/-1;display:flex;gap:10px;align-items:center;padding:9px 14px;font-weight:600;line-height:1.35}
+.day>.evt{background:#ffd9c5;border-color:#ffd9c5;color:#33271f;text-shadow:none;font-size:18px;padding:12px 16px;box-shadow:0 8px 22px -12px #000}.evt svg{width:22px;height:22px;flex:none;fill:none;stroke:#a8431f;stroke-width:2;stroke-linejoin:round}.evt small{font:400 14px/1.3 var(--sans)}
 .sheet{touch-action:pan-y;position:relative;overflow-x:clip;background:#d97757;color:#1f1512;border-radius:24px 24px 0 0;margin-top:-24px;padding:22px 16px 100px;display:grid;gap:22px;min-height:60vh;align-content:start}
 .sheet>section>.note,.sheet .caps{color:#3f1a0e}.sheet>section>.main,.head .main{background:#33271f;border-color:#33271f;color:#faf9f5}
 .sheet>section>button:not(.main),.row button:not(.main),.sheet .seg button{color:var(--ink)}.sheet .seg button[aria-pressed=false]{color:var(--mute)}
@@ -120,7 +121,13 @@ nav [aria-current]{color:var(--hot);font-weight:600}
 .job::before{content:'';position:absolute;inset:0 auto 0 0;width:7px;background:var(--c)}.job time{font:500 21px/1.2 var(--serif);font-variant-numeric:lining-nums tabular-nums}.job time small{display:block;font-size:15px;color:var(--mute)}
 .job b{display:block;font-weight:600;font-size:18px;overflow-wrap:anywhere}.job div small{display:block;font-size:14px;color:var(--mute);font-weight:400}.job em{font-style:normal;font-weight:600;color:var(--hot)}
 .job.past{opacity:.72}.job.off b,.job.off time{text-decoration:line-through;color:var(--mute)}
-#today2 button{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;border:0;background:none;padding:6px 0;min-height:44px;color:var(--ink);line-height:1.35}#today2 i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}#today2 time{font-variant-numeric:lining-nums tabular-nums;font-weight:600;flex:none}
+/* Trang Ngày: việc trong ngày là thẻ nâu đậm, sự kiện là ô màu đào */
+#today2{display:block;width:100%;text-align:left;background:#33271f;border:0;color:#faf9f5;border-radius:20px;padding:16px;line-height:1.35;box-shadow:0 12px 24px -16px #1a100c}
+#today2 .h{display:flex;justify-content:space-between;align-items:center;font:500 21px/1.2 var(--serif);margin-bottom:10px}#today2 svg{width:20px;height:20px;color:#ffc9ae}
+#today2 .r{display:grid;grid-template-columns:10px 50px 1fr;gap:10px;align-items:baseline;padding:9px 12px;border-radius:12px}#today2 .r+.r{margin-top:2px}
+#today2 i{width:10px;height:10px;border-radius:50%;background:var(--c);filter:brightness(1.45)}#today2 time{font-weight:600;font-variant-numeric:lining-nums tabular-nums}
+#today2 span{overflow-wrap:anywhere}#today2 small{display:block;font-size:14px;color:#e0cfc0}#today2 .r.on{background:#d97757;color:#1f1512;font-weight:600}#today2 .on small{color:#1f1512;font-weight:400}#today2 .on i{background:#1f1512;filter:none}#today2 .r.past{color:#c9b8a9}
+#today2 .f{margin:8px 12px 0;font-size:14px;color:#e0cfc0}
 .wdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.wdays button{padding:0}.wdays [aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:var(--onbtn)}
 #tdate{width:100%;text-align:left}.caps.two{grid-auto-columns:1fr}
 dialog{border:0;border-radius:22px;background:var(--bg);color:var(--ink);padding:20px 16px;width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px);overscroll-behavior:contain}
@@ -147,9 +154,9 @@ dialog #toast{bottom:auto;top:20px}
 </header>
 <main class="sheet">
   <section id="v-ngay">
+    <button id="today2" hidden></button>
     <div class="card"><p class="sum" id="sum"></p>
     <dl id="facts"></dl></div>
-    <div class="card" id="today2" style="gap:0" hidden></div>
     <button id="addDay">Thêm giỗ, sinh nhật vào ngày này</button>
     <p class="note">Ngày hoàng đạo, hắc đạo theo lịch dân gian, chỉ để tham khảo.</p>
   </section>
@@ -295,7 +302,7 @@ function draw(){
   $('sum').textContent=`Ngày ${i.day}, ${i.good?'hoàng đạo':'hắc đạo'} (${i.sao}). `+(sel===t?tet():'');
   $('facts').innerHTML=[['Ngày',i.day],['Tháng',i.month+(i.leap?' (nhuận)':'')],['Năm',i.year],['Tháng âm',i.len===30?'Đủ, 30 ngày':'Thiếu, 29 ngày']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   document.body.className=view==='ngay'?'':'small '+view;
-  {const o=jobsOn(sel).filter(([t])=>!isOff(t,sel));$('today2').hidden=!o.length;$('today2').innerHTML=o.map(([t])=>`<button style="${col(t.who)}"><i></i><time>${hm(t.s)}</time><span>${esc(t.name)}${t.who==='Tôi'?'':` · ${esc(t.who)}`}</span></button>`).join('')}
+  todo();
   for(const v of TABS)$('v-'+v).hidden=v!==view;
   $('nav').style.setProperty('--i',TABS.indexOf(view));
   mark(view);
@@ -550,6 +557,15 @@ $('form').onsubmit=e=>{e.preventDefault();const v={name:$('en').value.trim(),t:e
   if(!v.name){$('en').value='';$('en').reportValidity();return}
   editing<0?evs.push(v):evs[editing]=v;save();$('dlg').close();draw();toast('Đã lưu '+v.name)};
 
+// Việc trong ngày ở trang Ngày: hôm nay thì bỏ bớt việc đã qua, tô sáng việc đang hoặc sắp diễn ra
+function todo(){
+  const all=jobsOn(sel).filter(([t])=>!isOff(t,sel)).map(x=>x[0]),t0=now(),m=nowMin(),done=t=>sel<t0||sel===t0&&(t.e===t.s?t.s<m:(t.e<t.s?t.e+1440:t.e)<=m);
+  $('today2').hidden=!all.length;if(!all.length)return;
+  const rest=all.filter(t=>!done(t)),list=rest.length?rest:all,n=all.length-rest.length,hi=sel===t0?rest[0]:null,more=list.length-4;
+  $('today2').innerHTML=`<div class="h">${sel===t0?rest.length?`Hôm nay còn ${rest.length} việc`:'Hôm nay đã xong việc':sel===t0+1?`Ngày mai có ${all.length} việc`:`Có ${all.length} việc`}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></div>`
+    +list.slice(0,4).map(t=>`<div class="r${t===hi?' on':done(t)?' past':''}" style="${col(t.who)}"><i></i><time>${hm(t.s)}</time><span>${esc(t.name)}${t.who==='Tôi'?'':` · ${esc(t.who)}`}${t===hi?`<small>${t.s<=m?'Đang diễn ra':'Còn '+left(t.s-m)}</small>`:''}</span></div>`).join('')
+    +(more>0||n&&rest.length?`<div class="f">${[more>0&&`Thêm ${more} việc nữa`,n&&rest.length&&`Đã qua ${n} việc`].filter(Boolean).join(' · ')}</div>`:'');
+}
 // Trang Lịch trình
 function plan(){
   const ps=people(),t0=now(),m0=nowMin(),mon=sel-sel%7;if(only&&!ps.includes(only))only=null;
