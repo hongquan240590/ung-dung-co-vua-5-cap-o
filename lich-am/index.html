@@ -32,7 +32,7 @@ h2:focus{outline:none!important}
 .photo::after{content:'';position:absolute;inset:0 0 auto;height:calc(var(--w)*1.25 + 44px);background:linear-gradient(#0000 46%,#1a100cb8 68%,#1a100ce6 90%,#1c120e)}
 .hero{position:relative;overflow-x:clip;color:#fffaf3;min-height:calc(var(--w)*1.25 + 24px);display:flex;flex-direction:column;justify-content:space-between;padding:8px 16px 44px;touch-action:pan-y}
 .small .hero{min-height:0;height:calc(var(--w)*.62 + 44px)}.day{margin-top:calc(var(--w)*.6 - 52px)}.small .day{display:none}
-.talk{position:absolute;right:16px;top:62px;display:grid;gap:8px}.small:not(.sukien):not(.lich) .talk{display:none}.hero .talk button{border-radius:50%}.hero #mic{background:#d97757;border-color:#d97757;color:#1f1512}
+.talk{position:absolute;right:16px;top:max(62px,calc(46px*var(--z)));display:grid;gap:8px}.small:not(.sukien):not(.lich) #mic{display:none}.hero .talk button{border-radius:50%}.hero #mic{background:#d97757;border-color:#d97757;color:#1f1512}
 #vq{color:var(--mute)}#va{font:500 calc(21px*var(--z))/1.4 var(--serif)}#vh li{padding:3px 0}
 .bar{min-height:44px;display:flex;gap:8px;align-items:center}
 .bar h1{flex:1;white-space:nowrap;font:500 calc(21px*var(--z))/1.2 var(--serif);text-shadow:0 1px 6px #0008}.bar small{display:block;font:500 calc(14px*var(--z))/1.3 var(--sans);color:#ffd9c5}#today{padding:8px 12px;flex:none;white-space:nowrap}#today svg{display:none}#today.gon{width:44px;padding:0;display:grid;place-items:center}#today.gon[hidden]{display:none}#today.gon svg{display:block}#today.gon span{display:none}
@@ -175,10 +175,9 @@ input[type=range]{min-height:44px;padding:0;border:0;background:none;accent-colo
 <div class="photo"><img src="photo.jpg" alt=""></div>
 <header class="hero" id="hero">
   <div class="bar"><h1 id="wd"></h1><button id="today" aria-label="Về hôm nay" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>Hôm nay</span></button>
-    <button class="icon" id="gear" aria-label="Cài đặt" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M10.3 3.5h3.4l.5 2.4 1.7 1 2.3-.8 1.7 2.9-1.8 1.7v2.6l1.8 1.7-1.7 2.9-2.3-.8-1.7 1-.5 2.4h-3.4l-.5-2.4-1.7-1-2.3.8-1.7-2.9 1.8-1.7v-2.6L4.1 9l1.7-2.9 2.3.8 1.7-1z"/></svg></button>
     <button class="icon" id="prev" aria-label="Lùi"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button class="icon" id="next" aria-label="Tới"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
-  <div class="talk" id="talk" hidden><button class="icon" id="mic" aria-label="Hỏi bằng giọng nói"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button></div>
+  <div class="talk"><button class="icon" id="gear" aria-label="Cài đặt" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M10.3 3.5h3.4l.5 2.4 1.7 1 2.3-.8 1.7 2.9-1.8 1.7v2.6l1.8 1.7-1.7 2.9-2.3-.8-1.7 1-.5 2.4h-3.4l-.5-2.4-1.7-1-2.3.8-1.7-2.9 1.8-1.7v-2.6L4.1 9l1.7-2.9 2.3.8 1.7-1z"/></svg></button><button class="icon" id="mic" hidden aria-label="Hỏi bằng giọng nói"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button></div>
   <div class="day" aria-live="polite"><div><p>Dương lịch<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></p><b id="sd"></b><p id="sm"></p></div><div class="am"><p>Âm lịch</p><b id="ld"></b><p id="lm"></p></div><div class="evt" id="fest"></div><button class="todo" id="today2" hidden></button></div>
 </header>
 <main class="sheet">
@@ -304,7 +303,7 @@ input[type=range]{min-height:44px;padding:0;border:0;background:none;accent-colo
 <script src="voice.js"></script>
 <script>
 {
-const VER='2.2',$=i=>document.getElementById(i),L=Lunar,root=document.documentElement;
+const VER='2.2.1',$=i=>document.getElementById(i),L=Lunar,root=document.documentElement;
 // Cài đặt
 const CK='lich-am-cai-dat',TABS=['ngay','thang','lich','doi','sukien'],LEADS=[-1,0,10,15,30,60,120,1440],SIZES=[.9,1,1.15,1.3];
 let cfg={};try{cfg=JSON.parse(localStorage.getItem(CK)||'{}')||{}}catch{}
@@ -577,7 +576,7 @@ function draw(){
   for(const v of TABS)$('v-'+v).hidden=v!==view;
   $('nav').style.setProperty('--i',TABS.indexOf(view));
   mark(view);
-  $('prev').hidden=$('next').hidden=view==='doi'||view==='sukien';$('gear').hidden=view!=='sukien';
+  $('prev').hidden=$('next').hidden=view==='doi'||view==='sukien';
   {const k=view==='thang'||view==='lich'&&rong?['Tháng trước','Tháng sau','Previous month','Next month']:view==='lich'?['Tuần trước','Tuần sau','Previous week','Next week']:['Ngày trước','Ngày sau','Previous day','Next day'];$('prev').setAttribute('aria-label',_(k[0],k[2]));$('next').setAttribute('aria-label',_(k[1],k[3]))}
   if(view==='thang')month();if(view==='lich')plan();if(view==='sukien')events();if(view==='doi')conv();
 }
@@ -1084,7 +1083,7 @@ window.nghe=ds=>{
   answer(q,sayDay(x.j,x.name));
 };
 if(app?.listen){
-  $('talk').hidden=false;$('mic').onclick=$('vagain').onclick=()=>app.listen();
+  $('mic').hidden=false;$('mic').onclick=$('vagain').onclick=()=>app.listen();
 }
 
 // Qua nửa đêm hoặc mở lại ứng dụng: nếu đang xem hôm nay thì chuyển sang ngày mới

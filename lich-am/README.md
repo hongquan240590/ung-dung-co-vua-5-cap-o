@@ -9,7 +9,7 @@ Lịch âm dương Việt Nam cho điện thoại, chạy không cần mạng (m
 
 ## Cài đặt (từ 2.2)
 
-Mở bằng nút bánh răng ở tab Sự kiện. Lưu ở `lich-am-cai-dat`, ảnh nền tự chọn ở `lich-am-anh` (1080 x 1350, chỉ nằm trên máy).
+Mở bằng nút bánh răng có ở mọi tab. Lưu ở `lich-am-cai-dat`, ảnh nền tự chọn ở `lich-am-anh` (1080 x 1350, chỉ nằm trên máy).
 
 - Ngôn ngữ: chữ trong mã viết dạng `_('Việt', 'Anh')`; chữ viết sẵn trong HTML và tên ngày lễ nằm ở bảng `EN` (nghĩa tiếng Anh không được trùng nhau vì bảng dùng cả hai chiều). Chữ của thông báo giao cho Android qua `LichAmApp.loi`.
 - Cỡ chữ: mọi cỡ chữ nhân với `--z`.
