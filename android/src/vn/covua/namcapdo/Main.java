@@ -44,9 +44,9 @@ public class Main extends Activity {
     }
   }
 
-  /** Nút quay lại: đóng hộp thoại đang mở, nếu không thì cất app xuống nền. */
+  /** Nút quay lại: đóng hộp thoại hoặc rời phần học, nếu không thì cất app xuống nền. */
   @Override public void onBackPressed() {
-    web.evaluateJavascript("(()=>{const d=document.querySelector('dialog[open]');if(d)d.close();return !!d})()", new ValueCallback<String>() {
+    web.evaluateJavascript("(()=>{const d=document.querySelector('dialog[open]');if(d){d.close();return true}return !!(window.coVuaBack&&window.coVuaBack())})()", new ValueCallback<String>() {
       public void onReceiveValue(String v) { if (!"true".equals(v)) moveTaskToBack(true); }
     });
   }
